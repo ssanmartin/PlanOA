@@ -18,11 +18,13 @@ Aplicación web construida en **Next.js 16 (App Router) + TypeScript + Supabase 
 Copia `.env.example` a `.env.local` y configura:
 
 ```dotenv
-NEXT_PUBLIC_SUPABASE_URL=https://sqnliwpmtbggufllxcua.supabase.co
-NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=sb_publishable_...
+NEXT_SUPABASE_URL=https://sqnliwpmtbggufllxcua.supabase.co
+NEXT_SUPABASE_PUBLISHABLE_KEY=sb_publishable_...
 OPENAI_API_KEY=
 OPENAI_MODEL=gpt-5.4
 ```
+
+> **Nota:** La app gestiona la autenticación desde el servidor (`/api/auth/login` y `/api/auth/signup`), por lo que acepta tanto `NEXT_SUPABASE_URL` / `NEXT_SUPABASE_PUBLISHABLE_KEY` (variables solo de servidor o *Sensitive*) como `NEXT_PUBLIC_SUPABASE_URL` / `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`.
 
 > **Importante:** `OPENAI_API_KEY` es solo del servidor y nunca se expone al navegador. En Vercel, configúrala en **Project Settings → Environment Variables**.
 

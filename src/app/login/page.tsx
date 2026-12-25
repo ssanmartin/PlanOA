@@ -4,7 +4,6 @@ import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Suspense, useState } from 'react';
 import { AlertCircle, Loader2, LogIn } from 'lucide-react';
-import { createClient } from '@/lib/supabase/client';
 
 function LoginForm() {
   const router = useRouter();
@@ -27,19 +26,14 @@ function LoginForm() {
     setLoading(true);
     setError(null);
     try {
-      const supabase = createClient();
-      const { error: authError } = await supabase.auth.signInWithPassword({
-        email: email.trim(),
-        password,
+      const res = await fetch('/api/auth/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: email.trim(), password }),
       });
-      if (authError) {
-        setError(
-          authError.message === 'Invalid login credentials'
-            ? 'Correo o contraseña incorrectos.'
-            : authError.message === 'Email not confirmed'
-              ? 'Debes confirmar tu correo electrónico antes de iniciar sesión.'
-              : authError.message
-        );
+      const data = (await res.json().catch(() => ({}))) as { error?: string };
+      if (!res.ok) {
+        setError(data.error || 'No se pudo iniciar sesión.');
         return;
       }
       router.push(safeNext);

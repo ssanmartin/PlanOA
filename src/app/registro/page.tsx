@@ -4,7 +4,6 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { AlertCircle, CheckCircle2, Loader2, UserPlus } from 'lucide-react';
-import { createClient } from '@/lib/supabase/client';
 
 export default function RegistroPage() {
   const router = useRouter();
@@ -29,19 +28,17 @@ export default function RegistroPage() {
     }
     setLoading(true);
     try {
-      const supabase = createClient();
-      const { data, error: signUpError } = await supabase.auth.signUp({
-        email: email.trim(),
-        password,
-        options: {
-          emailRedirectTo: `${window.location.origin}/auth/confirm`,
-        },
+      const res = await fetch('/api/auth/signup', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: email.trim(), password }),
       });
-      if (signUpError) {
-        setError(signUpError.message);
+      const data = (await res.json().catch(() => ({}))) as { error?: string; hasSession?: boolean };
+      if (!res.ok) {
+        setError(data.error || 'No se pudo crear la cuenta.');
         return;
       }
-      if (data.session) {
+      if (data.hasSession) {
         router.push('/');
         router.refresh();
         return;

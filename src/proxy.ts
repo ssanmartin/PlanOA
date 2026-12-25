@@ -1,5 +1,6 @@
 import { createServerClient } from '@supabase/ssr';
 import { NextResponse, type NextRequest } from 'next/server';
+import { getSupabaseEnv } from '@/lib/supabase/env';
 
 const PUBLIC_PAGE_PREFIXES = ['/login', '/registro', '/auth'];
 const PROTECTED_PAGE_PREFIXES = ['/nueva', '/rutas', '/curriculo'];
@@ -16,8 +17,7 @@ function isProtectedPage(pathname: string) {
 }
 
 export async function proxy(request: NextRequest) {
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
+  const { url, key } = getSupabaseEnv();
   if (!url || !key) {
     return NextResponse.next({ request });
   }
