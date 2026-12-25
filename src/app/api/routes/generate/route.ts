@@ -1,7 +1,9 @@
 import { metric } from '@vercel/functions';
-import OpenAI from 'openai';
 import { type NextRequest } from 'next/server';
-import { getDefaultModel, isOpenAIConfigured, leerConfiguracion } from '@/lib/engine/config';
+import { getProviderInfo, isValidProvider } from '@/lib/ai/catalog';
+import { formatProviderError, generateStructuredRoute } from '@/lib/ai/providers';
+import { resolveProviderCredentials } from '@/lib/ai/settings';
+import { leerConfiguracion } from '@/lib/engine/config';
 import { cargarFuentesDesdeSupabase } from '@/lib/engine/curriculo';
 import { validarFilaEntrada } from '@/lib/engine/entrada';
 import { extraerObjetivos } from '@/lib/engine/objetivos';
@@ -23,20 +25,10 @@ export async function POST(request: NextRequest) {
     return Response.json({ error: 'Debes iniciar sesión.' }, { status: 401 });
   }
 
-  if (!isOpenAIConfigured()) {
-    metric('planoa.route.generated', 1, { outcome: 'missing_api_key' });
-    return Response.json(
-      {
-        error:
-          'Falta OPENAI_API_KEY en el servidor. Configura la variable de entorno OPENAI_API_KEY en Vercel (Settings → Environment Variables) o en tu archivo .env.local para generar rutas con IA.',
-      },
-      { status: 503 }
-    );
-  }
-
   let body: {
     entrada?: Record<string, unknown>;
     incluir_revision_docente?: boolean;
+    proveedor?: string;
     modelo?: string;
     batch_id?: string | null;
     route_id?: string | null;
@@ -47,10 +39,44 @@ export async function POST(request: NextRequest) {
     return Response.json({ error: 'Cuerpo JSON inválido.' }, { status: 400 });
   }
 
+  if (body.proveedor !== undefined && body.proveedor !== '' && !isValidProvider(body.proveedor)) {
+    return Response.json(
+      { error: 'Proveedor de IA inválido. Usa openai, anthropic o google.' },
+      { status: 400 }
+    );
+  }
+
+  let credentials;
+  try {
+    credentials = await resolveProviderCredentials(
+      supabase,
+      user.id,
+      body.proveedor || null,
+      body.modelo || null
+    );
+  } catch (err) {
+    return Response.json(
+      { error: (err as Error).message || 'No se pudieron resolver las credenciales de IA.' },
+      { status: 500 }
+    );
+  }
+
+  const { provider, model: modelo, apiKey } = credentials;
+  const providerInfo = getProviderInfo(provider);
+
+  if (!apiKey) {
+    metric('planoa.route.generated', 1, { outcome: 'missing_api_key', provider, model: modelo });
+    return Response.json(
+      {
+        error: `No hay clave API configurada para ${providerInfo.name}. Ingresa tu clave secreta en Configuración (/configuracion) o define ${providerInfo.envVarNames[0]} en el servidor.`,
+      },
+      { status: 503 }
+    );
+  }
+
   const config = leerConfiguracion();
   const incluirRevision =
     typeof body.incluir_revision_docente === 'boolean' ? body.incluir_revision_docente : true;
-  const modelo = body.modelo?.trim() || getDefaultModel();
 
   let filaResuelta;
   let schema: Record<string, unknown>;
@@ -78,22 +104,17 @@ export async function POST(request: NextRequest) {
     origenes = origenDefiniciones(filaResuelta);
     objetivos = extraerObjetivos(filaResuelta);
   } catch (err) {
-    metric('planoa.route.generated', 1, { outcome: 'validation_error' });
+    metric('planoa.route.generated', 1, { outcome: 'validation_error', provider, model: modelo });
     return Response.json({ error: (err as Error).message }, { status: 400 });
   }
 
+  // Never store API keys in solicitud
   const solicitud = {
+    provider,
     model: modelo,
     instructions: instrucciones,
     input: inputJson,
-    text: {
-      format: {
-        type: 'json_schema',
-        name: 'ruta_de_aprendizaje',
-        strict: true,
-        schema,
-      },
-    },
+    schema,
     max_output_tokens: config.max_output_tokens,
     stream: true,
   };
@@ -104,6 +125,7 @@ export async function POST(request: NextRequest) {
       .from('learning_routes')
       .update({
         estado: 'generando',
+        proveedor: provider,
         modelo,
         incluir_figuras: Boolean(filaResuelta.incluir_figuras),
         incluir_revision_docente: incluirRevision,
@@ -129,6 +151,7 @@ export async function POST(request: NextRequest) {
         estado: 'generando',
         incluir_figuras: Boolean(filaResuelta.incluir_figuras),
         incluir_revision_docente: incluirRevision,
+        proveedor: provider,
         modelo,
         version: config.version,
         entrada: filaResuelta,
@@ -159,6 +182,7 @@ export async function POST(request: NextRequest) {
           sseEvent('started', {
             routeId: routeRowId,
             idRuta: filaResuelta.id_ruta,
+            proveedor: provider,
             modelo,
             incluirFiguras: filaResuelta.incluir_figuras,
             incluirRevisionDocente: incluirRevision,
@@ -170,6 +194,8 @@ export async function POST(request: NextRequest) {
             controller.enqueue(
               sseEvent('progress', {
                 phase: 'generando',
+                proveedor: provider,
+                modelo,
                 chars: charsReceived,
                 estimatedTokens: Math.ceil(charsReceived / 4),
                 elapsedMs: Math.round(performance.now() - startedAt),
@@ -180,74 +206,44 @@ export async function POST(request: NextRequest) {
           }
         }, 4000);
 
-        const client = new OpenAI({
-          apiKey: process.env.OPENAI_API_KEY,
-          timeout: config.timeout_segundos * 1000,
-          maxRetries: 0,
-        });
-
-        const responseStream = client.responses.stream({
+        const result = await generateStructuredRoute({
+          provider,
+          apiKey,
           model: modelo,
           instructions: instrucciones,
-          input: inputJson,
-          text: {
-            format: {
-              type: 'json_schema',
-              name: 'ruta_de_aprendizaje',
-              strict: true,
-              schema,
-            },
-          },
-          max_output_tokens: config.max_output_tokens,
-        });
-
-        let bufferText = '';
-        for await (const event of responseStream) {
-          if (event.type === 'response.output_text.delta') {
-            const delta = (event as { delta?: string }).delta ?? '';
-            bufferText += delta;
+          inputJson,
+          schema,
+          maxOutputTokens: config.max_output_tokens,
+          timeoutSeconds: config.timeout_segundos,
+          onDelta(delta) {
             charsReceived += delta.length;
             const now = Date.now();
             if (now - lastPing >= 600) {
               lastPing = now;
-              controller.enqueue(
-                sseEvent('progress', {
-                  phase: 'generando',
-                  chars: charsReceived,
-                  estimatedTokens: Math.ceil(charsReceived / 4),
-                  elapsedMs: Math.round(performance.now() - startedAt),
-                })
-              );
+              try {
+                controller.enqueue(
+                  sseEvent('progress', {
+                    phase: 'generando',
+                    proveedor: provider,
+                    modelo,
+                    chars: charsReceived,
+                    estimatedTokens: Math.ceil(charsReceived / 4),
+                    elapsedMs: Math.round(performance.now() - startedAt),
+                  })
+                );
+              } catch {
+                // Ignore closed stream writes
+              }
             }
-          }
-        }
+          },
+        });
 
         if (heartbeat) {
           clearInterval(heartbeat);
           heartbeat = null;
         }
 
-        const finalResponse = await responseStream.finalResponse();
-        if (finalResponse.status !== 'completed') {
-          throw new Error(
-            `Respuesta ${finalResponse.status}: ${JSON.stringify(finalResponse.incomplete_details ?? null)}`
-          );
-        }
-
-        for (const el of finalResponse.output ?? []) {
-          if (el.type === 'message' && Array.isArray(el.content)) {
-            for (const c of el.content) {
-              if (c.type === 'refusal') {
-                throw new Error(`Solicitud rechazada: ${c.refusal}`);
-              }
-            }
-          }
-        }
-
-        const outputText = finalResponse.output_text || bufferText;
-        if (!outputText) {
-          throw new Error('No se recibió texto estructurado desde OpenAI.');
-        }
+        const outputText = result.text;
 
         controller.enqueue(
           sseEvent('validating', {
@@ -262,9 +258,10 @@ export async function POST(request: NextRequest) {
 
         const generacion = {
           fecha: fechaIso,
+          proveedor: provider,
           modelo,
           fuentes_curriculares: metadatos,
-          response_id: finalResponse.id ?? null,
+          response_id: result.responseId,
           minutos_totales: valRes.minutosTotales,
           incluir_revision_docente: incluirRevision,
           incluir_figuras: Boolean(filaResuelta.incluir_figuras),
@@ -284,7 +281,7 @@ export async function POST(request: NextRequest) {
           duracion_ms: durationMs,
           caracteres_salida: outputText.length,
           tokens_estimados_salida: Math.ceil(outputText.length / 4),
-          uso_api: finalResponse.usage ?? null,
+          uso_api: result.usage,
           figuras_por_etapa: valRes.figurasPorEtapa,
           ejercicios_por_oa: valRes.ejerciciosPorOa,
         };
@@ -333,13 +330,19 @@ export async function POST(request: NextRequest) {
           }
         }
 
-        metric('planoa.route.generated', 1, { outcome: 'success', model: modelo });
-        metric('planoa.route.generation_duration_ms', durationMs, { outcome: 'success', model: modelo });
+        metric('planoa.route.generated', 1, { outcome: 'success', provider, model: modelo });
+        metric('planoa.route.generation_duration_ms', durationMs, {
+          outcome: 'success',
+          provider,
+          model: modelo,
+        });
 
         controller.enqueue(
           sseEvent('completed', {
             routeId: routeRowId,
             titulo: contenido.definiciones.titulo,
+            proveedor: provider,
+            modelo,
             minutosTotales: valRes.minutosTotales,
             avisos: valRes.avisos,
             metricas,
@@ -350,7 +353,7 @@ export async function POST(request: NextRequest) {
           clearInterval(heartbeat);
           heartbeat = null;
         }
-        const message = (err as Error).message || 'Error inesperado durante la generación.';
+        const message = formatProviderError(provider, err);
         const durationMs = Math.round(performance.now() - startedAt);
 
         await supabase
@@ -391,8 +394,12 @@ export async function POST(request: NextRequest) {
           }
         }
 
-        metric('planoa.route.generated', 1, { outcome: 'error', model: modelo });
-        metric('planoa.route.generation_duration_ms', durationMs, { outcome: 'error', model: modelo });
+        metric('planoa.route.generated', 1, { outcome: 'error', provider, model: modelo });
+        metric('planoa.route.generation_duration_ms', durationMs, {
+          outcome: 'error',
+          provider,
+          model: modelo,
+        });
 
         controller.enqueue(sseEvent('error', { routeId: routeRowId, error: message }));
       } finally {

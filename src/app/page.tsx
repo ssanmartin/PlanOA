@@ -18,13 +18,13 @@ export default async function HomePage() {
     supabase
       .from('learning_routes')
       .select(
-        'id, batch_id, id_ruta, asignatura, curso, titulo, estado, incluir_figuras, incluir_revision_docente, modelo, version, minutos_totales, es_demo, validacion_avisos, error_detalle, objetivos_aprendizaje, created_at'
+        'id, batch_id, id_ruta, asignatura, curso, titulo, estado, incluir_figuras, incluir_revision_docente, proveedor, modelo, version, minutos_totales, es_demo, validacion_avisos, error_detalle, objetivos_aprendizaje, created_at'
       )
       .order('created_at', { ascending: false }),
     supabase
       .from('route_batches')
       .select(
-        'id, nombre, source_filename, total_rows, completed_rows, failed_rows, incluir_revision_docente, modelo, estado, created_at'
+        'id, nombre, source_filename, total_rows, completed_rows, failed_rows, incluir_revision_docente, proveedor, modelo, estado, created_at'
       )
       .order('created_at', { ascending: false })
       .limit(20),

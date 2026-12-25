@@ -1,5 +1,12 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import {
+  type AIProviderId,
+  getServerDefaultModel,
+  getServerDefaultProvider,
+  getServerEnvApiKey,
+  isValidProvider,
+} from '@/lib/ai/catalog';
 import type { ConfiguracionPlanOA } from './types';
 
 export function getDataDir(): string {
@@ -16,10 +23,30 @@ export function leerConfiguracion(): ConfiguracionPlanOA {
   return cachedConfig;
 }
 
-export function getDefaultModel(): string {
-  return process.env.OPENAI_MODEL?.trim() || leerConfiguracion().modelo;
+export function getDefaultProvider(): AIProviderId {
+  const cfg = leerConfiguracion();
+  const envProv = process.env.AI_DEFAULT_PROVIDER?.trim().toLowerCase();
+  if (isValidProvider(envProv)) return envProv;
+  if (isValidProvider(cfg.proveedor)) return cfg.proveedor;
+  return getServerDefaultProvider();
+}
+
+export function getDefaultModel(provider?: AIProviderId): string {
+  const p = provider ?? getDefaultProvider();
+  if (p === 'openai') {
+    return process.env.OPENAI_MODEL?.trim() || leerConfiguracion().modelo || getServerDefaultModel('openai');
+  }
+  return getServerDefaultModel(p);
 }
 
 export function isOpenAIConfigured(): boolean {
-  return Boolean(process.env.OPENAI_API_KEY?.trim());
+  return Boolean(getServerEnvApiKey('openai'));
+}
+
+export function isAnyServerAIConfigured(): boolean {
+  return Boolean(
+    getServerEnvApiKey('openai') ||
+      getServerEnvApiKey('anthropic') ||
+      getServerEnvApiKey('google')
+  );
 }

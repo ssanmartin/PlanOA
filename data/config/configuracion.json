@@ -1,6 +1,7 @@
 {
   "version": "1.7.0",
-  "modelo": "gpt-5.4",
+  "proveedor": "openai",
+  "modelo": "gpt-6.2-sol",
   "archivo_entrada": "datos/rutas.csv",
   "hoja_excel": "Rutas",
   "max_output_tokens": 24000,

@@ -18,18 +18,19 @@ import {
   Sparkles,
   Upload,
 } from 'lucide-react';
-import {
-  AVAILABLE_MODELS,
-  type CursoCatalogo,
-  type ObjetivoCatalogo,
+import type { AIProviderId, AIProviderInfo } from '@/lib/ai/catalog';
+import type { UserAISettingsSummary } from '@/lib/ai/settings';
+import type {
+  CursoCatalogo,
+  ObjetivoCatalogo,
 } from '@/lib/engine/types';
 
 interface NewRouteStudioProps {
   courses: CursoCatalogo[];
   initialCourseId: string;
   initialObjectives: ObjetivoCatalogo[];
-  openaiConfigured: boolean;
-  defaultModel: string;
+  aiSettings: UserAISettingsSummary;
+  providersCatalog: AIProviderInfo[];
 }
 
 interface StreamProgress {
@@ -119,8 +120,8 @@ function StudioInner({
   courses,
   initialCourseId,
   initialObjectives,
-  openaiConfigured,
-  defaultModel,
+  aiSettings,
+  providersCatalog,
 }: NewRouteStudioProps) {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -129,6 +130,15 @@ function StudioInner({
   const initialCourse = useMemo(
     () => courses.find((c) => c.id === initialCourseId) ?? courses[0],
     [courses, initialCourseId]
+  );
+
+  const initialProviderInfo = useMemo(
+    () =>
+      providersCatalog.find((p) => p.id === aiSettings.defaultProvider) ?? providersCatalog[0],
+    [providersCatalog, aiSettings.defaultProvider]
+  );
+  const initialIsCatalogModel = initialProviderInfo.models.some(
+    (m) => m.id === aiSettings.defaultModel
   );
 
   const [tab, setTab] = useState<'individual' | 'lote'>('individual');
@@ -157,8 +167,15 @@ function StudioInner({
   );
   const [incluirFiguras, setIncluirFiguras] = useState(true);
   const [incluirRevision, setIncluirRevision] = useState(true);
-  const [selectedModel, setSelectedModel] = useState<string>(defaultModel);
-  const [customModel, setCustomModel] = useState('');
+  const [selectedProvider, setSelectedProvider] = useState<AIProviderId>(
+    aiSettings.defaultProvider
+  );
+  const [selectedModel, setSelectedModel] = useState<string>(
+    initialIsCatalogModel ? aiSettings.defaultModel : initialProviderInfo.defaultModel
+  );
+  const [customModel, setCustomModel] = useState<string>(
+    initialIsCatalogModel ? '' : aiSettings.defaultModel
+  );
 
   const [busyMode, setBusyMode] = useState<'validar' | 'preparar' | 'generar' | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
@@ -247,7 +264,27 @@ function StudioInner({
     return courseObjectives.filter((o) => o.tipo_objetivo === tipoFiltro);
   }, [courseObjectives, tipoFiltro]);
 
+  const activeProviderInfo = useMemo(
+    () => providersCatalog.find((p) => p.id === selectedProvider) ?? providersCatalog[0],
+    [providersCatalog, selectedProvider]
+  );
+  const selectedProviderStatus = aiSettings.providers[selectedProvider];
   const effectiveModel = customModel.trim() || selectedModel;
+
+  function handleProviderChange(nextProvider: AIProviderId) {
+    setSelectedProvider(nextProvider);
+    const info = providersCatalog.find((p) => p.id === nextProvider);
+    if (info) {
+      if (aiSettings.defaultProvider === nextProvider) {
+        const isCat = info.models.some((m) => m.id === aiSettings.defaultModel);
+        setSelectedModel(isCat ? aiSettings.defaultModel : info.defaultModel);
+        setCustomModel(isCat ? '' : aiSettings.defaultModel);
+      } else {
+        setSelectedModel(info.defaultModel);
+        setCustomModel('');
+      }
+    }
+  }
 
   function toggleOa(code: string) {
     setSelectedOaCodes((prev) =>
@@ -298,6 +335,7 @@ function StudioInner({
         body: JSON.stringify({
           entrada: buildEntradaPayload(),
           incluir_revision_docente: incluirRevision,
+          proveedor: selectedProvider,
           modelo: effectiveModel,
           mode,
           guardar,
@@ -329,6 +367,7 @@ function StudioInner({
         body: JSON.stringify({
           entrada: buildEntradaPayload(),
           incluir_revision_docente: incluirRevision,
+          proveedor: selectedProvider,
           modelo: effectiveModel,
         }),
       });
@@ -408,6 +447,7 @@ function StudioInner({
       fd.append('nombre', batchName.trim() || batchFile.name);
       fd.append('guardar', String(guardar));
       fd.append('incluir_revision_docente', String(incluirRevision));
+      fd.append('proveedor', selectedProvider);
       fd.append('modelo', effectiveModel);
 
       const res = await fetch('/api/routes/import-batch', { method: 'POST', body: fd });
@@ -459,6 +499,7 @@ function StudioInner({
           body: JSON.stringify({
             entrada: row.entrada,
             incluir_revision_docente: incluirRevision,
+            proveedor: selectedProvider,
             modelo: effectiveModel,
             batch_id: batchId,
             route_id: existingRouteId ?? null,
@@ -516,6 +557,66 @@ function StudioInner({
     router.refresh();
   }
 
+  const providerSelectorBar = (
+    <div className="form-grid-3" style={{ padding: 14, borderRadius: 'var(--radius-md)', background: 'var(--bg-paper)', border: '1px solid var(--border)' }}>
+      <div>
+        <label className="field-label" htmlFor="sel-provider">
+          Proveedor de IA
+        </label>
+        <select
+          id="sel-provider"
+          className="select"
+          value={selectedProvider}
+          onChange={(e) => handleProviderChange(e.target.value as AIProviderId)}
+        >
+          {providersCatalog.map((p) => {
+            const st = aiSettings.providers[p.id];
+            const suffix = st.source === 'user' ? ' · Clave personal' : st.source === 'server' ? ' · Servidor' : ' · Sin clave';
+            return (
+              <option key={p.id} value={p.id}>
+                {p.name}
+                {suffix}
+              </option>
+            );
+          })}
+        </select>
+      </div>
+      <div>
+        <label className="field-label" htmlFor="sel-model">
+          Modelo ({activeProviderInfo.apiLabel})
+        </label>
+        <select
+          id="sel-model"
+          className="select"
+          value={selectedModel}
+          onChange={(e) => {
+            setSelectedModel(e.target.value);
+            setCustomModel('');
+          }}
+        >
+          {activeProviderInfo.models.map((m) => (
+            <option key={m.id} value={m.id}>
+              {m.label} — {m.tier}
+            </option>
+          ))}
+        </select>
+      </div>
+      <div>
+        <label className="field-label" htmlFor="inp-custom-model">
+          Modelo personalizado (opcional)
+        </label>
+        <input
+          id="inp-custom-model"
+          type="text"
+          className="input mono"
+          placeholder={`Por defecto: ${selectedModel}`}
+          value={customModel}
+          onChange={(e) => setCustomModel(e.target.value)}
+        />
+      </div>
+    </div>
+  );
+
   return (
     <div className="stack-lg">
       <div className="page-header">
@@ -527,14 +628,17 @@ function StudioInner({
         </div>
       </div>
 
-      {!openaiConfigured && (
+      {!selectedProviderStatus?.configured && (
         <div className="notice notice-warn">
           <AlertCircle size={17} style={{ flexShrink: 0, marginTop: 2 }} />
           <div>
-            <strong>OPENAI_API_KEY no configurada en el servidor.</strong> Puedes usar{' '}
+            <strong>Sin clave API configurada para {activeProviderInfo.name}.</strong> Puedes usar{' '}
             <strong>Validar sin API</strong>, <strong>Preparar solicitud</strong>, importar lotes CSV/XLSX y probar la{' '}
-            <strong>Ruta Demo (v1.7.0)</strong> con exportación Word completa. Para generar con IA, agrega{' '}
-            <code>OPENAI_API_KEY</code> en Vercel → Settings → Environment Variables.
+            <strong>Ruta Demo (v1.7.0)</strong>. Para generar con IA, ingresa tu clave secreta en{' '}
+            <Link href="/configuracion" style={{ color: 'var(--teal)', fontWeight: 700, textDecoration: 'underline' }}>
+              Configuración → Claves API
+            </Link>{' '}
+            o cambia de proveedor.
           </div>
         </div>
       )}
@@ -869,38 +973,7 @@ function StudioInner({
             </label>
           </div>
 
-          <div className="form-grid">
-            <div>
-              <label className="field-label" htmlFor="sel-model">
-                Modelo OpenAI (Responses API)
-              </label>
-              <select
-                id="sel-model"
-                className="select"
-                value={selectedModel}
-                onChange={(e) => setSelectedModel(e.target.value)}
-              >
-                {AVAILABLE_MODELS.map((m) => (
-                  <option key={m.id} value={m.id}>
-                    {m.label}
-                  </option>
-                ))}
-              </select>
-            </div>
-            <div>
-              <label className="field-label" htmlFor="inp-custom-model">
-                O escribe un ID de modelo personalizado
-              </label>
-              <input
-                id="inp-custom-model"
-                type="text"
-                className="input mono"
-                placeholder={`Por defecto: ${selectedModel}`}
-                value={customModel}
-                onChange={(e) => setCustomModel(e.target.value)}
-              />
-            </div>
-          </div>
+          {providerSelectorBar}
 
           {errorMsg && (
             <div className="notice notice-error" role="alert">
@@ -916,8 +989,8 @@ function StudioInner({
                 <div>
                   <strong>
                     {validationRes.mode === 'preparar'
-                      ? 'Solicitud preparada y guardada en Mis Rutas (sin llamar a OpenAI).'
-                      : 'Entrada, OA, indicadores y fuentes curriculares válidos (sin llamadas a OpenAI).'}
+                      ? 'Solicitud preparada y guardada en Mis Rutas (sin llamar a la IA).'
+                      : 'Entrada, OA, indicadores y fuentes curriculares válidos (sin llamadas a la IA).'}
                   </strong>
                 </div>
                 <div style={{ fontSize: 13 }}>
@@ -949,7 +1022,8 @@ function StudioInner({
                   )}
                   <strong>
                     {progress.phase === 'iniciando' && 'Preparando solicitud estructurada…'}
-                    {progress.phase === 'generando' && 'Generando ruta con OpenAI Responses API…'}
+                    {progress.phase === 'generando' &&
+                      `Generando ruta con ${activeProviderInfo.name} (${effectiveModel})…`}
                     {progress.phase === 'validando' && 'Validando schema, tiempos, figuras y solucionario…'}
                     {progress.phase === 'completado' && (progress.message ?? '¡Completado!')}
                     {progress.phase === 'error' && 'Error durante la generación'}
@@ -1112,6 +1186,8 @@ function StudioInner({
             </label>
           </div>
 
+          {providerSelectorBar}
+
           {batchError && (
             <div className="notice notice-error">
               <AlertCircle size={16} style={{ flexShrink: 0, marginTop: 2 }} />
@@ -1146,7 +1222,9 @@ function StudioInner({
                 onClick={handleRunBatch}
               >
                 {batchRunning ? <Loader2 size={15} className="spin" /> : <Play size={15} />}
-                <span>Generar lote ({effectiveModel})</span>
+                <span>
+                  Generar lote ({activeProviderInfo.shortName}: {effectiveModel})
+                </span>
               </button>
             )}
           </div>

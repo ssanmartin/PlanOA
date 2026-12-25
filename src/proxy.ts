@@ -3,7 +3,7 @@ import { NextResponse, type NextRequest } from 'next/server';
 import { getSupabaseEnv } from '@/lib/supabase/env';
 
 const PUBLIC_PAGE_PREFIXES = ['/login', '/registro', '/auth'];
-const PROTECTED_PAGE_PREFIXES = ['/nueva', '/rutas', '/curriculo'];
+const PROTECTED_PAGE_PREFIXES = ['/nueva', '/rutas', '/curriculo', '/configuracion'];
 
 function isPublicPath(pathname: string) {
   if (pathname.startsWith('/api/status')) return true;

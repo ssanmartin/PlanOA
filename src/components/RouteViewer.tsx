@@ -171,11 +171,15 @@ export default function RouteViewer({ route }: { route: LearningRouteRow }) {
           </h1>
           <p style={{ color: 'var(--ink-secondary)' }}>
             Esta ruta está en estado <strong>{route.estado}</strong> y aún no tiene contenido generado por IA.
-            Puedes descargar la solicitud JSON compilada o volver a{' '}
+            Puedes descargar la solicitud JSON compilada, revisar tus claves API en{' '}
+            <Link href="/configuracion" style={{ color: 'var(--teal)', fontWeight: 600 }}>
+              Configuración
+            </Link>{' '}
+            o volver a{' '}
             <Link href="/nueva" style={{ color: 'var(--teal)', fontWeight: 600 }}>
               Nueva Ruta
             </Link>{' '}
-            para generarla cuando <code>OPENAI_API_KEY</code> esté configurada.
+            para generarla.
           </p>
           <div className="table-wrap">
             <table className="doc-ficha">
@@ -201,7 +205,8 @@ export default function RouteViewer({ route }: { route: LearningRouteRow }) {
                   <th>Opciones</th>
                   <td>
                     Figuras: {route.incluir_figuras ? 'Activadas' : 'Desactivadas'} · Revisión docente:{' '}
-                    {route.incluir_revision_docente ? 'Activada' : 'Desactivada'} · Modelo:{' '}
+                    {route.incluir_revision_docente ? 'Activada' : 'Desactivada'} · Proveedor:{' '}
+                    <span className="mono">{route.proveedor ?? route.generacion?.proveedor ?? 'openai'}</span> · Modelo:{' '}
                     <span className="mono">{route.modelo ?? '—'}</span>
                   </td>
                 </tr>
@@ -513,8 +518,11 @@ export default function RouteViewer({ route }: { route: LearningRouteRow }) {
                   </div>
                 </div>
                 <div className="summary-item">
-                  <div className="summary-label">Modelo</div>
-                  <div className="summary-value mono" style={{ fontSize: 16 }}>
+                  <div className="summary-label">Proveedor / Modelo</div>
+                  <div className="summary-value mono" style={{ fontSize: 14 }}>
+                    {route.proveedor || route.generacion?.proveedor
+                      ? `${route.proveedor ?? route.generacion?.proveedor} / `
+                      : ''}
                     {route.modelo ?? '—'}
                   </div>
                 </div>

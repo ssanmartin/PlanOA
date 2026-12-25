@@ -2,37 +2,58 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { BookOpen, FilePlus2, FolderKanban, LogOut } from 'lucide-react';
+import { BookOpen, FilePlus2, FolderKanban, LogOut, Settings } from 'lucide-react';
 import { useEffect, useState } from 'react';
+import type { AIProviderId } from '@/lib/ai/catalog';
 
 interface AppShellProps {
   userEmail: string;
   children: React.ReactNode;
 }
 
+const PROVIDER_SHORT_LABEL: Record<AIProviderId, string> = {
+  openai: 'OpenAI',
+  anthropic: 'Claude',
+  google: 'Gemini',
+};
+
 export default function AppShell({ userEmail, children }: AppShellProps) {
   const pathname = usePathname();
-  const [openaiReady, setOpenaiReady] = useState<boolean | null>(null);
+  const [aiStatus, setAiStatus] = useState<{
+    ready: boolean;
+    provider: AIProviderId;
+    model: string;
+  } | null>(null);
 
   useEffect(() => {
     let active = true;
     fetch('/api/status')
       .then((res) => res.json())
       .then((data) => {
-        if (active && typeof data?.openaiConfigured === 'boolean') {
-          setOpenaiReady(data.openaiConfigured);
-        }
+        if (!active || !data) return;
+        const prov: AIProviderId =
+          data.defaultProvider === 'anthropic' || data.defaultProvider === 'google'
+            ? data.defaultProvider
+            : 'openai';
+        const configuredMap = data.configuredProviders as Partial<Record<AIProviderId, boolean>> | undefined;
+        const activeReady = Boolean(configuredMap?.[prov] ?? data.aiConfigured ?? data.openaiConfigured);
+        setAiStatus({
+          ready: activeReady,
+          provider: prov,
+          model: String(data.defaultModel ?? ''),
+        });
       })
       .catch(() => {});
     return () => {
       active = false;
     };
-  }, []);
+  }, [pathname]);
 
   const navItems = [
     { href: '/', label: 'Mis Rutas', icon: FolderKanban, active: pathname === '/' || pathname.startsWith('/rutas/') },
     { href: '/nueva', label: 'Nueva Ruta', icon: FilePlus2, active: pathname === '/nueva' },
     { href: '/curriculo', label: 'Currículo MINEDUC', icon: BookOpen, active: pathname === '/curriculo' },
+    { href: '/configuracion', label: 'Configuración', icon: Settings, active: pathname === '/configuracion' },
   ];
 
   return (
@@ -59,18 +80,21 @@ export default function AppShell({ userEmail, children }: AppShellProps) {
           </nav>
 
           <div className="topbar-right">
-            {openaiReady !== null && (
-              <span
-                className="status-pill"
+            {aiStatus !== null && (
+              <Link
+                href="/configuracion"
+                className="status-pill status-pill-link"
                 title={
-                  openaiReady
-                    ? 'OPENAI_API_KEY configurada en el servidor'
-                    : 'Falta OPENAI_API_KEY en el servidor (los modos Validar, Preparar, Demo y Word funcionan sin clave)'
+                  aiStatus.ready
+                    ? `${PROVIDER_SHORT_LABEL[aiStatus.provider]} listo (${aiStatus.model}). Clic para configurar proveedores y claves API.`
+                    : `Sin clave configurada para ${PROVIDER_SHORT_LABEL[aiStatus.provider]}. Clic para ir a Configuración.`
                 }
               >
-                <span className={`status-dot ${openaiReady ? 'ok' : 'warn'}`} />
-                {openaiReady ? 'IA activa' : 'IA sin clave'}
-              </span>
+                <span className={`status-dot ${aiStatus.ready ? 'ok' : 'warn'}`} />
+                {aiStatus.ready
+                  ? `IA activa · ${PROVIDER_SHORT_LABEL[aiStatus.provider]}`
+                  : 'Configurar IA'}
+              </Link>
             )}
 
             <div className="user-menu">
@@ -91,7 +115,7 @@ export default function AppShell({ userEmail, children }: AppShellProps) {
       <main className="main-container">{children}</main>
 
       <footer className="footer">
-        PlanOA · Motor de Rutas de Aprendizaje v1.7.0 · Referencias curriculares MINEDUC (7° básico a 2° medio).
+        PlanOA · Motor de Rutas de Aprendizaje v1.7.0 · Referencias curriculares MINEDUC (1° básico a 4° medio).
         Los resultados requieren revisión pedagógica docente.
       </footer>
     </div>

@@ -374,8 +374,11 @@ export interface OrigenDefiniciones {
   horas_pedagogicas: OrigenCampo;
 }
 
+export type AIProviderId = 'openai' | 'anthropic' | 'google';
+
 export interface GeneracionInfo {
   fecha: string;
+  proveedor?: AIProviderId;
   modelo: string;
   modo?: string;
   fuentes_curriculares?: FuenteCurricularMetadatos[];
@@ -403,6 +406,7 @@ export interface ValidationResult {
 
 export interface ConfiguracionPlanOA {
   version: string;
+  proveedor?: AIProviderId;
   modelo: string;
   archivo_entrada: string;
   hoja_excel: string;
@@ -427,6 +431,7 @@ export interface LearningRouteRow {
   estado: 'borrador' | 'validado' | 'preparado' | 'generando' | 'completado' | 'error';
   incluir_figuras: boolean;
   incluir_revision_docente: boolean;
+  proveedor?: AIProviderId;
   modelo: string | null;
   version: string;
   entrada: EntradaRuta;
@@ -464,9 +469,9 @@ export const TIPOS_FIGURA = [
 ] as const;
 
 export const AVAILABLE_MODELS = [
-  { id: 'gpt-5.4', label: 'GPT-5.4 (Recomendado)' },
-  { id: 'gpt-5', label: 'GPT-5' },
-  { id: 'gpt-5-mini', label: 'GPT-5 mini (Más rápido)' },
-  { id: 'gpt-4.1', label: 'GPT-4.1' },
-  { id: 'o4-mini', label: 'o4-mini' },
+  { id: 'gpt-6.3-astra', label: 'GPT-6.3 Astra (Flagship)' },
+  { id: 'gpt-6.2-sol', label: 'GPT-6.2 Sol (Recomendado)' },
+  { id: 'gpt-6.1-terra', label: 'GPT-6.1 Terra (Rápido)' },
+  { id: 'gpt-6-luna', label: 'GPT-6 Luna (Económico)' },
+  { id: 'gpt-5.4', label: 'GPT-5.4 (Generación anterior)' },
 ] as const;

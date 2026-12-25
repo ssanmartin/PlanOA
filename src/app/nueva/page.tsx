@@ -1,7 +1,8 @@
 import { redirect } from 'next/navigation';
 import AppShell from '@/components/AppShell';
 import NewRouteStudio from '@/components/NewRouteStudio';
-import { getDefaultModel, isOpenAIConfigured } from '@/lib/engine/config';
+import { AI_PROVIDER_LIST } from '@/lib/ai/catalog';
+import { getUserAISettingsSummary } from '@/lib/ai/settings';
 import type {
   CursoCatalogo,
   IndicadorCurricular,
@@ -23,13 +24,16 @@ export default async function NuevaRutaPage({
 
   const sp = await searchParams;
 
-  const { data: coursesData } = await supabase
-    .from('curriculum_courses')
-    .select(
-      'id, asignatura, curso, prefijo, ciclo, plan, curso_orden, tiene_programa_pdf, programa_id, base_id, unidades'
-    )
-    .order('curso_orden', { ascending: true })
-    .order('asignatura', { ascending: true });
+  const [{ data: coursesData }, aiSettings] = await Promise.all([
+    supabase
+      .from('curriculum_courses')
+      .select(
+        'id, asignatura, curso, prefijo, ciclo, plan, curso_orden, tiene_programa_pdf, programa_id, base_id, unidades'
+      )
+      .order('curso_orden', { ascending: true })
+      .order('asignatura', { ascending: true }),
+    getUserAISettingsSummary(supabase, user.id),
+  ]);
 
   const courses = (coursesData ?? []) as CursoCatalogo[];
   const initialCourseId =
@@ -77,8 +81,8 @@ export default async function NuevaRutaPage({
         courses={courses}
         initialCourseId={initialCourseId}
         initialObjectives={initialObjectives}
-        openaiConfigured={isOpenAIConfigured()}
-        defaultModel={getDefaultModel()}
+        aiSettings={aiSettings}
+        providersCatalog={AI_PROVIDER_LIST}
       />
     </AppShell>
   );

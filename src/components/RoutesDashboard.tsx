@@ -28,6 +28,7 @@ export interface RouteSummary {
   estado: 'borrador' | 'validado' | 'preparado' | 'generando' | 'completado' | 'error';
   incluir_figuras: boolean;
   incluir_revision_docente: boolean;
+  proveedor?: string;
   modelo: string | null;
   version: string;
   minutos_totales: number | null;
@@ -46,6 +47,7 @@ export interface BatchSummary {
   completed_rows: number;
   failed_rows: number;
   incluir_revision_docente: boolean;
+  proveedor?: string;
   modelo: string;
   estado: string;
   created_at: string;
@@ -430,7 +432,9 @@ export default function RoutesDashboard({
                         </span>
                       )}
                     </td>
-                    <td className="mono">{b.modelo}</td>
+                    <td className="mono">
+                      {b.proveedor ? `${b.proveedor} / ` : ''}{b.modelo}
+                    </td>
                     <td>
                       <span className={`badge badge-${b.estado}`}>
                         {ESTADO_LABELS[b.estado] ?? b.estado}

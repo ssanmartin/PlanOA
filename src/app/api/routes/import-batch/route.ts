@@ -1,6 +1,8 @@
 import { metric } from '@vercel/functions';
 import { NextResponse, type NextRequest } from 'next/server';
-import { getDefaultModel, leerConfiguracion } from '@/lib/engine/config';
+import { getServerDefaultModel, isValidProvider } from '@/lib/ai/catalog';
+import { getUserAISettingsSummary } from '@/lib/ai/settings';
+import { leerConfiguracion } from '@/lib/engine/config';
 import { cargarFuentesDesdeSupabase } from '@/lib/engine/curriculo';
 import { leerEntradaBuffer } from '@/lib/engine/entrada';
 import { extraerObjetivos } from '@/lib/engine/objetivos';
@@ -23,8 +25,19 @@ export async function POST(request: NextRequest) {
     const hoja = String(formData.get('hoja') || 'Rutas').trim() || 'Rutas';
     const guardar = String(formData.get('guardar') || 'false') === 'true';
     const incluirRevision = String(formData.get('incluir_revision_docente') || 'true') !== 'false';
-    const modelo = String(formData.get('modelo') || '').trim() || getDefaultModel();
+    const requestedProvider = String(formData.get('proveedor') || '').trim();
+    const requestedModel = String(formData.get('modelo') || '').trim();
     const nombre = String(formData.get('nombre') || '').trim() || file.name;
+
+    const userSettings = await getUserAISettingsSummary(supabase, user.id);
+    const proveedor = isValidProvider(requestedProvider)
+      ? requestedProvider
+      : userSettings.defaultProvider;
+    const modelo =
+      requestedModel ||
+      (proveedor === userSettings.defaultProvider
+        ? userSettings.defaultModel
+        : getServerDefaultModel(proveedor));
 
     const buffer = Buffer.from(await file.arrayBuffer());
     const filas = await leerEntradaBuffer(buffer, file.name, hoja);
@@ -57,7 +70,7 @@ export async function POST(request: NextRequest) {
     }
 
     if (!guardar) {
-      metric('planoa.batch.imported', 1, { outcome: 'validated' });
+      metric('planoa.batch.imported', 1, { outcome: 'validated', provider: proveedor });
       return NextResponse.json({ ok: true, saved: false, count: preview.length, rows: preview });
     }
 
@@ -71,11 +84,12 @@ export async function POST(request: NextRequest) {
         completed_rows: 0,
         failed_rows: 0,
         incluir_revision_docente: incluirRevision,
+        proveedor,
         modelo,
         estado: 'preparado',
         resumen: preview.map((r) => ({ id_ruta: r.id_ruta, estado: 'preparado' })),
       })
-      .select('id, nombre, total_rows, estado, created_at')
+      .select('id, nombre, total_rows, estado, proveedor, modelo, created_at')
       .single();
 
     if (batchError) {
@@ -91,17 +105,11 @@ export async function POST(request: NextRequest) {
         schemaCache.set(fig, schema);
       }
       const solicitud = {
+        provider: proveedor,
         model: modelo,
         instructions: item.instrucciones,
         input: item.inputJson,
-        text: {
-          format: {
-            type: 'json_schema',
-            name: 'ruta_de_aprendizaje',
-            strict: true,
-            schema,
-          },
-        },
+        schema,
         max_output_tokens: config.max_output_tokens,
         stream: true,
       };
@@ -116,6 +124,7 @@ export async function POST(request: NextRequest) {
         estado: 'preparado',
         incluir_figuras: fig,
         incluir_revision_docente: incluirRevision,
+        proveedor,
         modelo,
         version: config.version,
         entrada: item.resuelta,
@@ -136,7 +145,7 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: insertError.message }, { status: 500 });
     }
 
-    metric('planoa.batch.imported', 1, { outcome: 'saved' });
+    metric('planoa.batch.imported', 1, { outcome: 'saved', provider: proveedor });
     return NextResponse.json({
       ok: true,
       saved: true,

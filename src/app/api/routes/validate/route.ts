@@ -1,6 +1,8 @@
 import { metric } from '@vercel/functions';
 import { NextResponse, type NextRequest } from 'next/server';
-import { getDefaultModel, leerConfiguracion } from '@/lib/engine/config';
+import { getServerDefaultModel, isValidProvider } from '@/lib/ai/catalog';
+import { getUserAISettingsSummary } from '@/lib/ai/settings';
+import { leerConfiguracion } from '@/lib/engine/config';
 import { cargarFuentesDesdeSupabase } from '@/lib/engine/curriculo';
 import { validarFilaEntrada } from '@/lib/engine/entrada';
 import { extraerObjetivos } from '@/lib/engine/objetivos';
@@ -18,6 +20,7 @@ export async function POST(request: NextRequest) {
     const body = (await request.json()) as {
       entrada: Record<string, unknown>;
       incluir_revision_docente?: boolean;
+      proveedor?: string;
       modelo?: string;
       mode?: 'validar' | 'preparar';
       guardar?: boolean;
@@ -28,7 +31,16 @@ export async function POST(request: NextRequest) {
     const incluirRevision =
       typeof body.incluir_revision_docente === 'boolean' ? body.incluir_revision_docente : true;
     const config = leerConfiguracion();
-    const modelo = (body.modelo?.trim() || getDefaultModel());
+    const userSettings = await getUserAISettingsSummary(supabase, user.id);
+
+    const proveedor = isValidProvider(body.proveedor)
+      ? body.proveedor
+      : userSettings.defaultProvider;
+    const modelo =
+      body.modelo?.trim() ||
+      (proveedor === userSettings.defaultProvider
+        ? userSettings.defaultModel
+        : getServerDefaultModel(proveedor));
 
     const filaValidada = validarFilaEntrada(body.entrada ?? {});
     const { filaResuelta, fuentes } = await cargarFuentesDesdeSupabase(supabase, filaValidada, {
@@ -43,17 +55,11 @@ export async function POST(request: NextRequest) {
     const objetivos = extraerObjetivos(filaResuelta);
 
     const solicitud = {
+      provider: proveedor,
       model: modelo,
       instructions: instrucciones,
       input: inputJson,
-      text: {
-        format: {
-          type: 'json_schema',
-          name: 'ruta_de_aprendizaje',
-          strict: true,
-          schema,
-        },
-      },
+      schema,
       max_output_tokens: config.max_output_tokens,
       stream: true,
     };
@@ -72,6 +78,7 @@ export async function POST(request: NextRequest) {
           estado: mode === 'preparar' ? 'preparado' : 'validado',
           incluir_figuras: Boolean(filaResuelta.incluir_figuras),
           incluir_revision_docente: incluirRevision,
+          proveedor,
           modelo,
           version: config.version,
           entrada: filaResuelta,
@@ -96,12 +103,15 @@ export async function POST(request: NextRequest) {
 
     metric(mode === 'preparar' ? 'planoa.route.prepared' : 'planoa.route.validated', 1, {
       outcome: 'success',
+      provider: proveedor,
     });
 
     return NextResponse.json({
       ok: true,
       mode,
       savedId,
+      proveedor,
+      modelo,
       entrada: filaResuelta,
       objetivos_aprendizaje: objetivos,
       origen_definiciones: origenes,
