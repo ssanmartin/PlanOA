@@ -1,7 +1,7 @@
 import { metric } from '@vercel/functions';
 import { NextResponse, type NextRequest } from 'next/server';
 import { getDefaultModel, leerConfiguracion } from '@/lib/engine/config';
-import { cargarFuentesDesdeSupabase, leerIndice, resolverObjetivos } from '@/lib/engine/curriculo';
+import { cargarFuentesDesdeSupabase } from '@/lib/engine/curriculo';
 import { validarFilaEntrada } from '@/lib/engine/entrada';
 import { extraerObjetivos } from '@/lib/engine/objetivos';
 import { cargarSchema, construirSolicitud } from '@/lib/engine/prompts';
@@ -31,14 +31,9 @@ export async function POST(request: NextRequest) {
     const modelo = (body.modelo?.trim() || getDefaultModel());
 
     const filaValidada = validarFilaEntrada(body.entrada ?? {});
-    const indice = leerIndice();
-    const filaResuelta = resolverObjetivos(filaValidada, indice);
-    const fuentes = await cargarFuentesDesdeSupabase(
-      supabase,
-      filaResuelta,
-      indice,
-      config.curriculo.max_caracteres_total
-    );
+    const { filaResuelta, fuentes } = await cargarFuentesDesdeSupabase(supabase, filaValidada, {
+      maxCaracteresTotal: config.curriculo.max_caracteres_total,
+    });
     const schema = cargarSchema({
       incluirRevisionDocente: incluirRevision,
       incluirFiguras: Boolean(filaResuelta.incluir_figuras),

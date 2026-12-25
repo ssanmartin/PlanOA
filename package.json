@@ -8,7 +8,8 @@
     "start": "next start",
     "lint": "tsc --noEmit",
     "test": "vitest run",
-    "seed:curriculum": "node scripts/seed-curriculum.mjs"
+    "seed:curriculum": "node scripts/seed-curriculum.mjs",
+    "seed:oa-indicadores": "node scripts/seed-oa-indicadores.mjs"
   },
   "dependencies": {
     "@resvg/resvg-js": "^2.6.2",

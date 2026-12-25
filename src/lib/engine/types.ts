@@ -68,17 +68,61 @@ export interface IndiceCurricular {
   cursos: Record<string, CursoCurricular>;
 }
 
+export interface IndicadorCurricular {
+  id: number;
+  objective_id: number;
+  external_oa_id: string;
+  indicator_number: number;
+  texto: string;
+  alcance: 'objective' | 'mixed' | 'unit';
+  fuente_indicadores: string;
+}
+
+export interface CursoCatalogo {
+  id: string;
+  asignatura: string;
+  curso: string;
+  prefijo: string | null;
+  ciclo: 'Básica' | 'Media';
+  plan: 'plan_comun' | 'plan_diferenciado_hc';
+  curso_orden: number;
+  tiene_programa_pdf: boolean;
+  programa_id: string | null;
+  base_id: string | null;
+  paginas_orientaciones?: number[];
+  paginas_transversales?: number[];
+  unidades: UnidadCurricular[];
+}
+
+export interface ObjetivoCatalogo {
+  id: number;
+  course_id: string;
+  external_oa_id: string | null;
+  oa_number: number | null;
+  oa_code: string;
+  texto: string;
+  eje_nucleo: string | null;
+  tipo_objetivo: 'conocimiento' | 'habilidad' | 'actitud';
+  estado_curricular: 'vigente' | 'propuesta';
+  fuente_oa: string | null;
+  oa_sort_order: number;
+  unidades: number[];
+  paginas_bases: number[];
+  indicadores?: IndicadorCurricular[];
+  indicadores_count?: number;
+}
+
 export interface FuenteCurricularMetadatos {
   id: string;
   titulo: string;
   url: string;
   edicion: string;
-  sha256_pdf: string;
+  sha256_pdf: string | null;
   sha256_texto: string;
   paginas: number[];
   fecha_repositorio: string;
   unidades_referencia?: UnidadCurricular[];
-  objetivos_seleccionados?: Array<ObjetivoCurricular & { codigo: string }>;
+  objetivos_seleccionados?: Array<Partial<ObjetivoCurricular> & { codigo: string; texto: string; external_oa_id?: string | null; eje_nucleo?: string | null; tipo_objetivo?: string; estado_curricular?: string; fuente_oa?: string | null }>;
 }
 
 export interface FuenteCurricularCompleta extends FuenteCurricularMetadatos {

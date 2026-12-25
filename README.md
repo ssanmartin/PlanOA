@@ -3,7 +3,7 @@
 Aplicación web construida en **Next.js 16 (App Router) + TypeScript + Supabase + Vercel** que implementa la funcionalidad completa del motor de generación de Rutas de Aprendizaje (`rutas-de-aprendizaje` v1.7.0):
 
 - **Autenticación por usuario y RLS:** cuentas con correo y contraseña mediante Supabase Auth (`@supabase/ssr` y `proxy.ts` de Next.js 16). Cada docente accede únicamente a sus propias rutas y lotes.
-- **Currículo MINEDUC en Supabase:** `13` documentos oficiales (Bases Curriculares y Programas de Estudio), `12` cursos (`7° básico` a `2° medio` en Matemática, Lengua y Literatura e Historia, Geografía y Ciencias Sociales), `257` Objetivos de Aprendizaje y `4.228` páginas PDF indexadas con trazabilidad SHA-256.
+- **Currículo MINEDUC en Supabase:** `147` cursos (`1° Básico` a `4° Medio`, Plan Común y Plan Diferenciado HC), `1.613` Objetivos de Aprendizaje (conocimiento, habilidad y actitud), `13.705` Indicadores de Evaluación, `13` documentos oficiales PDF y `4.228` páginas indexadas con trazabilidad SHA-256.
 - **Modos de operación:**
   - **Validar sin API:** verifica tabla/formulario, OA oficiales, fuentes curriculares y límites de contexto.
   - **Preparar y guardar solicitud:** compila el JSON Schema Draft 2020-12 estricto (`x-prompt`) y guarda la solicitud lista para descargar o generar.

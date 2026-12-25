@@ -5,7 +5,10 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { Suspense, useEffect, useMemo, useState } from 'react';
 import {
   AlertCircle,
+  BookOpen,
   CheckCircle2,
+  ChevronDown,
+  ChevronRight,
   Download,
   FileSpreadsheet,
   FileText,
@@ -15,29 +18,16 @@ import {
   Sparkles,
   Upload,
 } from 'lucide-react';
-import { AVAILABLE_MODELS, type UnidadCurricular } from '@/lib/engine/types';
-
-export interface CourseItem {
-  id: string;
-  asignatura: string;
-  curso: string;
-  prefijo: string;
-  unidades: UnidadCurricular[];
-}
-
-export interface ObjectiveItem {
-  id: number;
-  course_id: string;
-  oa_number: number;
-  oa_code: string;
-  texto: string;
-  unidades: number[];
-  paginas_bases: number[];
-}
+import {
+  AVAILABLE_MODELS,
+  type CursoCatalogo,
+  type ObjetivoCatalogo,
+} from '@/lib/engine/types';
 
 interface NewRouteStudioProps {
-  courses: CourseItem[];
-  objectives: ObjectiveItem[];
+  courses: CursoCatalogo[];
+  initialCourseId: string;
+  initialObjectives: ObjetivoCatalogo[];
   openaiConfigured: boolean;
   defaultModel: string;
 }
@@ -81,6 +71,12 @@ interface BatchRowStatus {
   titulo?: string;
 }
 
+const TIPO_LABEL: Record<string, string> = {
+  conocimiento: 'Conocimiento',
+  habilidad: 'Habilidad',
+  actitud: 'Actitud',
+};
+
 function readSseStream(
   response: Response,
   onEvent: (event: string, data: Record<string, unknown>) => void
@@ -121,37 +117,36 @@ function readSseStream(
 
 function StudioInner({
   courses,
-  objectives,
+  initialCourseId,
+  initialObjectives,
   openaiConfigured,
   defaultModel,
 }: NewRouteStudioProps) {
   const router = useRouter();
   const searchParams = useSearchParams();
-
-  const preCourseId = searchParams.get('curso_id');
   const preOaCode = searchParams.get('oa');
 
-  const [tab, setTab] = useState<'individual' | 'lote'>('individual');
-
-  const asignaturas = useMemo(
-    () => Array.from(new Set(courses.map((c) => c.asignatura))),
-    [courses]
+  const initialCourse = useMemo(
+    () => courses.find((c) => c.id === initialCourseId) ?? courses[0],
+    [courses, initialCourseId]
   );
 
-  const initialCourse = useMemo(() => {
-    if (preCourseId) {
-      const found = courses.find((c) => c.id === preCourseId);
-      if (found) return found;
-    }
-    return courses.find((c) => c.id === 'matematica_1-medio') ?? courses[0];
-  }, [courses, preCourseId]);
+  const [tab, setTab] = useState<'individual' | 'lote'>('individual');
+  const [ciclo, setCiclo] = useState<'Básica' | 'Media'>(initialCourse?.ciclo ?? 'Media');
+  const [curso, setCurso] = useState(initialCourse?.curso ?? '1° Medio');
+  const [selectedCourseId, setSelectedCourseId] = useState(initialCourse?.id ?? '');
+  const [tipoFiltro, setTipoFiltro] = useState('');
 
-  const [asignatura, setAsignatura] = useState(initialCourse?.asignatura ?? 'Matemática');
-  const [curso, setCurso] = useState(initialCourse?.curso ?? '1° medio');
+  const [courseObjectives, setCourseObjectives] = useState<ObjetivoCatalogo[]>(initialObjectives);
+  const [loadingObjectives, setLoadingObjectives] = useState(false);
+  const [loadedCourseId, setLoadedCourseId] = useState(initialCourseId);
+  const [expandedInd, setExpandedInd] = useState<Record<string, boolean>>({});
+
   const [selectedOaCodes, setSelectedOaCodes] = useState<string[]>(() => {
     if (preOaCode) return [preOaCode];
     return initialCourse?.id === 'matematica_1-medio' ? ['MA1M OA 03'] : [];
   });
+
   const [idRuta, setIdRuta] = useState('RUTA-001');
   const [producto, setProducto] = useState('');
   const [horasPedagogicas, setHorasPedagogicas] = useState('');
@@ -182,27 +177,75 @@ function StudioInner({
   const [batchStatuses, setBatchStatuses] = useState<BatchRowStatus[]>([]);
   const [batchRunning, setBatchRunning] = useState(false);
 
-  const cursosDisponibles = useMemo(
-    () => courses.filter((c) => c.asignatura === asignatura),
-    [courses, asignatura]
-  );
+  const cursosEnCiclo = useMemo(() => {
+    const seen = new Map<string, number>();
+    for (const c of courses) {
+      if (c.ciclo === ciclo && !seen.has(c.curso)) {
+        seen.set(c.curso, c.curso_orden);
+      }
+    }
+    return Array.from(seen.entries())
+      .sort((a, b) => a[1] - b[1])
+      .map(([name]) => name);
+  }, [courses, ciclo]);
+
+  const asignaturasEnCurso = useMemo(() => {
+    return courses
+      .filter((c) => c.ciclo === ciclo && c.curso === curso)
+      .sort((a, b) => a.asignatura.localeCompare(b.asignatura, 'es'));
+  }, [courses, ciclo, curso]);
 
   const activeCourse = useMemo(
-    () => courses.find((c) => c.asignatura === asignatura && c.curso === curso) ?? null,
-    [courses, asignatura, curso]
+    () => courses.find((c) => c.id === selectedCourseId) ?? null,
+    [courses, selectedCourseId]
   );
 
-  const courseObjectives = useMemo(() => {
-    if (!activeCourse) return [];
-    return objectives.filter((o) => o.course_id === activeCourse.id);
-  }, [objectives, activeCourse]);
+  // Keep curso & selectedCourseId aligned when ciclo changes
+  useEffect(() => {
+    if (!cursosEnCiclo.includes(curso) && cursosEnCiclo[0]) {
+      setCurso(cursosEnCiclo[0]);
+    }
+  }, [cursosEnCiclo, curso]);
 
   useEffect(() => {
-    if (!cursosDisponibles.some((c) => c.curso === curso) && cursosDisponibles[0]) {
-      setCurso(cursosDisponibles[0].curso);
+    if (
+      asignaturasEnCurso.length > 0 &&
+      !asignaturasEnCurso.some((c) => c.id === selectedCourseId)
+    ) {
+      setSelectedCourseId(asignaturasEnCurso[0].id);
       setSelectedOaCodes([]);
+      setTipoFiltro('');
     }
-  }, [cursosDisponibles, curso]);
+  }, [asignaturasEnCurso, selectedCourseId]);
+
+  // Dynamically load objectives + indicators whenever selectedCourseId changes
+  useEffect(() => {
+    if (!selectedCourseId || selectedCourseId === loadedCourseId) return;
+    let active = true;
+    setLoadingObjectives(true);
+    fetch(
+      `/api/curriculum?course_id=${encodeURIComponent(selectedCourseId)}&include_indicators=true`
+    )
+      .then((res) => res.json())
+      .then((data) => {
+        if (active && Array.isArray(data.objectives)) {
+          setCourseObjectives(data.objectives as ObjetivoCatalogo[]);
+          setLoadedCourseId(selectedCourseId);
+        }
+      })
+      .catch(() => {})
+      .finally(() => {
+        if (active) setLoadingObjectives(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [selectedCourseId, loadedCourseId]);
+
+  const visibleObjectives = useMemo(() => {
+    if (!tipoFiltro) return courseObjectives;
+    return courseObjectives.filter((o) => o.tipo_objetivo === tipoFiltro);
+  }, [courseObjectives, tipoFiltro]);
 
   const effectiveModel = customModel.trim() || selectedModel;
 
@@ -213,10 +256,13 @@ function StudioInner({
   }
 
   function buildEntradaPayload(): Record<string, unknown> {
+    if (!activeCourse) {
+      throw new Error('Selecciona un curso válido.');
+    }
     const payload: Record<string, unknown> = {
       id_ruta: idRuta.trim(),
-      asignatura,
-      curso,
+      asignatura: activeCourse.asignatura,
+      curso: activeCourse.curso,
       producto: producto.trim() || null,
       contexto: contexto.trim() || null,
       recursos_disponibles: recursos.trim() || null,
@@ -476,7 +522,7 @@ function StudioInner({
         <div>
           <h1 className="page-title">Nueva Ruta de Aprendizaje</h1>
           <p className="page-subtitle">
-            Crea una ruta individual con OA oficiales MINEDUC o importa una planilla CSV/XLSX para validar y procesar un lote completo.
+            Crea una ruta para cualquier curso de 1° Básico a 4° Medio con OA oficiales e Indicadores de Evaluación MINEDUC, o importa una planilla CSV/XLSX.
           </p>
         </div>
       </div>
@@ -514,25 +560,19 @@ function StudioInner({
 
       {tab === 'individual' ? (
         <div className="surface surface-pad stack-lg">
-          <div className="form-grid-3">
+          <div className="form-grid-4">
             <div>
-              <label className="field-label" htmlFor="sel-asignatura">
-                Asignatura
+              <label className="field-label" htmlFor="sel-ciclo">
+                Ciclo
               </label>
               <select
-                id="sel-asignatura"
+                id="sel-ciclo"
                 className="select"
-                value={asignatura}
-                onChange={(e) => {
-                  setAsignatura(e.target.value);
-                  setSelectedOaCodes([]);
-                }}
+                value={ciclo}
+                onChange={(e) => setCiclo(e.target.value as 'Básica' | 'Media')}
               >
-                {asignaturas.map((a) => (
-                  <option key={a} value={a}>
-                    {a}
-                  </option>
-                ))}
+                <option value="Básica">Básica (1° – 8°)</option>
+                <option value="Media">Media (1° – 4°)</option>
               </select>
             </div>
             <div>
@@ -543,21 +583,40 @@ function StudioInner({
                 id="sel-curso"
                 className="select"
                 value={curso}
+                onChange={(e) => setCurso(e.target.value)}
+              >
+                {cursosEnCiclo.map((cName) => (
+                  <option key={cName} value={cName}>
+                    {cName}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div>
+              <label className="field-label" htmlFor="sel-asignatura">
+                Asignatura
+              </label>
+              <select
+                id="sel-asignatura"
+                className="select"
+                value={selectedCourseId}
                 onChange={(e) => {
-                  setCurso(e.target.value);
+                  setSelectedCourseId(e.target.value);
                   setSelectedOaCodes([]);
+                  setTipoFiltro('');
                 }}
               >
-                {cursosDisponibles.map((c) => (
-                  <option key={c.id} value={c.curso}>
-                    {c.curso} ({c.prefijo})
+                {asignaturasEnCurso.map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {c.asignatura}
+                    {c.plan === 'plan_diferenciado_hc' ? ' (Plan Diferenciado)' : ''}
                   </option>
                 ))}
               </select>
             </div>
             <div>
               <label className="field-label" htmlFor="inp-id-ruta">
-                Código de la ruta (id_ruta)
+                Código (id_ruta)
               </label>
               <input
                 id="inp-id-ruta"
@@ -571,48 +630,145 @@ function StudioInner({
             </div>
           </div>
 
-          <div>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: 8 }}>
-              <label className="field-label" style={{ marginBottom: 0 }}>
-                Objetivos de Aprendizaje oficiales ({selectedOaCodes.length} seleccionado{selectedOaCodes.length === 1 ? '' : 's'})
-              </label>
-              <span className="field-hint" style={{ marginTop: 0 }}>
-                Se adjuntará automáticamente el texto íntegro de las Bases y las páginas del Programa.
+          {activeCourse && (
+            <div className="notice notice-info" style={{ padding: '9px 13px', fontSize: 13 }}>
+              <BookOpen size={15} style={{ flexShrink: 0, marginTop: 1 }} />
+              <span>
+                Fuente curricular activa:{' '}
+                <strong>
+                  {activeCourse.tiene_programa_pdf
+                    ? 'Programa PDF completo + Bases Curriculares + Indicadores de Evaluación MINEDUC'
+                    : 'Objetivos oficiales + Indicadores de Evaluación MINEDUC'}
+                </strong>
+                {activeCourse.plan === 'plan_diferenciado_hc' && ' · Plan Diferenciado HC'}
               </span>
             </div>
-            <div className="oa-list">
-              {courseObjectives.map((oa) => {
-                const selected = selectedOaCodes.includes(oa.oa_code);
-                const unitsInfo = (oa.unidades ?? [])
-                  .map((uNum) => {
-                    const u = activeCourse?.unidades.find((x) => x.numero === uNum);
-                    return u ? `U${uNum} (${u.horas_pedagogicas_unidad} h ref.)` : `U${uNum}`;
-                  })
-                  .join(', ');
-                return (
-                  <label key={oa.oa_code} className={`oa-item${selected ? ' selected' : ''}`}>
-                    <input
-                      type="checkbox"
-                      checked={selected}
-                      onChange={() => toggleOa(oa.oa_code)}
-                    />
-                    <div style={{ flex: 1 }}>
-                      <div className="row-wrap" style={{ marginBottom: 4 }}>
-                        <span className="mono" style={{ fontWeight: 600, color: 'var(--teal)' }}>
-                          {oa.oa_code}
-                        </span>
-                        {unitsInfo && (
-                          <span style={{ fontSize: 12, color: 'var(--ink-muted)' }}>{unitsInfo}</span>
-                        )}
-                      </div>
-                      <p style={{ fontSize: 13.5, color: 'var(--ink)', whiteSpace: 'pre-line' }}>
-                        {oa.texto}
-                      </p>
-                    </div>
-                  </label>
-                );
-              })}
+          )}
+
+          <div>
+            <div
+              style={{
+                display: 'flex',
+                justifyContent: 'space-between',
+                alignItems: 'center',
+                flexWrap: 'wrap',
+                gap: 8,
+                marginBottom: 10,
+              }}
+            >
+              <label className="field-label" style={{ marginBottom: 0 }}>
+                Objetivos de Aprendizaje oficiales ({selectedOaCodes.length} seleccionado
+                {selectedOaCodes.length === 1 ? '' : 's'})
+              </label>
+              <div className="row-wrap">
+                {(['', 'conocimiento', 'habilidad', 'actitud'] as const).map((t) => (
+                  <button
+                    key={t || 'all'}
+                    type="button"
+                    className={`btn btn-sm ${tipoFiltro === t ? 'btn-primary' : 'btn-secondary'}`}
+                    onClick={() => setTipoFiltro(t)}
+                  >
+                    {t === '' ? 'Todos' : TIPO_LABEL[t]}
+                  </button>
+                ))}
+              </div>
             </div>
+
+            {loadingObjectives ? (
+              <div className="empty-state" style={{ padding: 28 }}>
+                <Loader2 size={20} className="spin" />
+                <p style={{ marginTop: 8 }}>Cargando OA e indicadores…</p>
+              </div>
+            ) : (
+              <div className="oa-list">
+                {visibleObjectives.map((oa) => {
+                  const selected = selectedOaCodes.includes(oa.oa_code);
+                  const inds = oa.indicadores ?? [];
+                  const showInds = Boolean(expandedInd[oa.oa_code]);
+                  const unitsInfo = (oa.unidades ?? [])
+                    .map((uNum) => {
+                      const u = activeCourse?.unidades?.find((x) => x.numero === uNum);
+                      return u ? `U${uNum} (${u.horas_pedagogicas_unidad} h ref.)` : `U${uNum}`;
+                    })
+                    .join(', ');
+                  return (
+                    <div key={oa.oa_code} className={`oa-item${selected ? ' selected' : ''}`} style={{ flexDirection: 'column', gap: 6 }}>
+                      <label style={{ display: 'flex', gap: 11, cursor: 'pointer', width: '100%' }}>
+                        <input
+                          type="checkbox"
+                          checked={selected}
+                          onChange={() => toggleOa(oa.oa_code)}
+                        />
+                        <div style={{ flex: 1 }}>
+                          <div className="row-wrap" style={{ marginBottom: 4 }}>
+                            <span className="mono" style={{ fontWeight: 700, color: 'var(--teal)' }}>
+                              {oa.oa_code}
+                            </span>
+                            <span
+                              className={`badge ${
+                                oa.tipo_objetivo === 'conocimiento'
+                                  ? 'badge-preparado'
+                                  : oa.tipo_objetivo === 'habilidad'
+                                    ? 'badge-completado'
+                                    : 'badge-demo'
+                              }`}
+                            >
+                              {TIPO_LABEL[oa.tipo_objetivo] ?? oa.tipo_objetivo}
+                            </span>
+                            {oa.eje_nucleo && (
+                              <span style={{ fontSize: 12, color: 'var(--ink-secondary)' }}>
+                                {oa.eje_nucleo}
+                              </span>
+                            )}
+                            {unitsInfo && (
+                              <span style={{ fontSize: 11.5, color: 'var(--ink-muted)' }}>
+                                · {unitsInfo}
+                              </span>
+                            )}
+                          </div>
+                          <p style={{ fontSize: 13.5, color: 'var(--ink)', whiteSpace: 'pre-line' }}>
+                            {oa.texto}
+                          </p>
+                        </div>
+                      </label>
+
+                      {inds.length > 0 && (
+                        <div style={{ paddingLeft: 28 }}>
+                          <button
+                            type="button"
+                            className="btn btn-ghost btn-sm"
+                            style={{ padding: '2px 6px', fontSize: 12, color: 'var(--teal)' }}
+                            onClick={() =>
+                              setExpandedInd((prev) => ({ ...prev, [oa.oa_code]: !prev[oa.oa_code] }))
+                            }
+                          >
+                            {showInds ? <ChevronDown size={13} /> : <ChevronRight size={13} />}
+                            <span>
+                              {showInds ? 'Ocultar' : 'Ver'} {inds.length} indicador
+                              {inds.length === 1 ? '' : 'es'} de evaluación
+                            </span>
+                          </button>
+                          {showInds && (
+                            <ul style={{ margin: '6px 0 2px', paddingLeft: 18, fontSize: 12.5, color: 'var(--ink-secondary)', display: 'flex', flexDirection: 'column', gap: 4 }}>
+                              {inds.map((ind) => (
+                                <li key={ind.id}>
+                                  <strong>{ind.indicator_number}.</strong> {ind.texto}
+                                </li>
+                              ))}
+                            </ul>
+                          )}
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
+                {visibleObjectives.length === 0 && (
+                  <p style={{ color: 'var(--ink-muted)', fontSize: 13.5, padding: 12 }}>
+                    No hay objetivos de tipo &ldquo;{TIPO_LABEL[tipoFiltro] ?? tipoFiltro}&rdquo; en este curso.
+                  </p>
+                )}
+              </div>
+            )}
           </div>
 
           <div className="form-grid">
@@ -761,7 +917,7 @@ function StudioInner({
                   <strong>
                     {validationRes.mode === 'preparar'
                       ? 'Solicitud preparada y guardada en Mis Rutas (sin llamar a OpenAI).'
-                      : 'Entrada, OA y fuentes curriculares válidos (sin llamadas a OpenAI).'}
+                      : 'Entrada, OA, indicadores y fuentes curriculares válidos (sin llamadas a OpenAI).'}
                   </strong>
                 </div>
                 <div style={{ fontSize: 13 }}>
@@ -862,7 +1018,7 @@ function StudioInner({
             <div>
               <h2 style={{ fontFamily: 'var(--font-serif)', fontSize: 22 }}>Importación por lote CSV / XLSX</h2>
               <p style={{ fontSize: 13.5, color: 'var(--ink-secondary)', marginTop: 3 }}>
-                Valida columnas contra <code>schema_entrada.json</code> (v1.7.0), rechaza fórmulas en Excel y verifica cada OA oficial.
+                Valida columnas contra <code>schema_entrada.json</code> (v1.7.0), rechaza fórmulas en Excel y verifica cada OA oficial e indicador en Supabase.
               </p>
             </div>
             <div className="row-wrap">

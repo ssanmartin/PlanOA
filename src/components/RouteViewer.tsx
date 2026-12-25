@@ -616,12 +616,17 @@ export default function RouteViewer({ route }: { route: LearningRouteRow }) {
                       >
                         <div style={{ fontWeight: 600 }}>{f.titulo}</div>
                         <div style={{ fontSize: 13, color: 'var(--ink-secondary)', marginTop: 2 }}>
-                          {f.edicion} · Páginas PDF utilizadas: {f.paginas.join(', ')}
+                          {f.edicion}
+                          {f.paginas?.length > 0
+                            ? ` · Páginas PDF utilizadas: ${f.paginas.join(', ')}`
+                            : ' · Basado en OA oficiales e Indicadores de Evaluación MINEDUC'}
                         </div>
-                        <div className="mono" style={{ fontSize: 11.5, color: 'var(--ink-muted)', marginTop: 4, wordBreak: 'break-all' }}>
-                          SHA-256 PDF: {f.sha256_pdf}
-                        </div>
-                        <div className="mono" style={{ fontSize: 11.5, color: 'var(--ink-muted)', wordBreak: 'break-all' }}>
+                        {f.sha256_pdf && (
+                          <div className="mono" style={{ fontSize: 11.5, color: 'var(--ink-muted)', marginTop: 4, wordBreak: 'break-all' }}>
+                            SHA-256 PDF: {f.sha256_pdf}
+                          </div>
+                        )}
+                        <div className="mono" style={{ fontSize: 11.5, color: 'var(--ink-muted)', wordBreak: 'break-all', marginTop: f.sha256_pdf ? 0 : 4 }}>
                           SHA-256 extracto: {f.sha256_texto}
                         </div>
                         <a

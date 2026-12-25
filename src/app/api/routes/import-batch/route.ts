@@ -1,7 +1,7 @@
 import { metric } from '@vercel/functions';
 import { NextResponse, type NextRequest } from 'next/server';
 import { getDefaultModel, leerConfiguracion } from '@/lib/engine/config';
-import { cargarFuentesDesdeSupabase, leerIndice, resolverObjetivos } from '@/lib/engine/curriculo';
+import { cargarFuentesDesdeSupabase } from '@/lib/engine/curriculo';
 import { leerEntradaBuffer } from '@/lib/engine/entrada';
 import { extraerObjetivos } from '@/lib/engine/objetivos';
 import { cargarSchema, construirSolicitud } from '@/lib/engine/prompts';
@@ -28,21 +28,18 @@ export async function POST(request: NextRequest) {
 
     const buffer = Buffer.from(await file.arrayBuffer());
     const filas = await leerEntradaBuffer(buffer, file.name, hoja);
-    const indice = leerIndice();
     const config = leerConfiguracion();
 
     const preview = [];
     const preparedItems = [];
     for (const fila of filas) {
-      const resuelta = resolverObjetivos(fila, indice);
+      const { filaResuelta: resuelta, fuentes } = await cargarFuentesDesdeSupabase(
+        supabase,
+        fila,
+        { maxCaracteresTotal: config.curriculo.max_caracteres_total }
+      );
       const objetivos = extraerObjetivos(resuelta);
       const origenes = origenDefiniciones(resuelta);
-      const fuentes = await cargarFuentesDesdeSupabase(
-        supabase,
-        resuelta,
-        indice,
-        config.curriculo.max_caracteres_total
-      );
       const { instrucciones, entrada: inputJson, metadatos } = construirSolicitud(resuelta, fuentes);
       preview.push({
         id_ruta: resuelta.id_ruta,
