@@ -1,0 +1,5 @@
+[introduccion]
+Instrucción breve que presenta las preguntas. Usa null si el contexto anterior ya es suficiente.
+
+[items]
+Preguntas relacionadas con una misma situación. Pueden mostrarse como apartados a, b, c, sin crear encabezados de tareas.

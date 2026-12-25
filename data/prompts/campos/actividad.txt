@@ -1,0 +1,11 @@
+[id]
+Identificador etapa.actividad: 1.1, 1.2, 2.1. Numeración consecutiva dentro de cada etapa.
+
+[titulo]
+Título breve dirigido al estudiante. Usa null cuando el número y el contenido sean suficientes.
+
+[contenido]
+Contenido completo en orden de lectura. Alterna consignas, explicaciones, materiales, ejemplos, apoyos, series de ejercicios y preguntas cuando corresponda. Incluye al menos un bloque; no existe un mínimo fijo de bloques por actividad. No fuerces secciones repetidas. Proporciona la información necesaria donde se utiliza.
+
+Si datos_ruta.incluir_figuras es true, revisa la necesidad de apoyos visuales en cada actividad de cualquier etapa, incluidos los ejercicios y las preguntas. Incluye el bloque visual junto a la consigna a la que sirve. Si se pide interpretar una figura dada, proporciona la figura; no sustituyas ese insumo por la orden de dibujarlo primero. Si construir la figura es el aprendizaje evaluado, conserva la construcción como tarea y ofrece un ejemplo previo distinto solo cuando sea necesario. En ejemplos resueltos, muestra la representación que explica el procedimiento. En Producto, proporciona soportes o detalles parciales cuando ayuden sin resolver el diseño del estudiante. No impongas cuotas por etapa.
+Selecciona figura_geometrica para formas, ángulos y medidas; grafico_cartesiano para relaciones en ejes; diagrama para secuencias y ciclos. Un esquema de recuadros con instrucciones no sustituye un dibujo de formas o una transformación geométrica. No anuncies figuras que no estén incluidas ni reveles incógnitas en etiquetas, medidas, pies o descripciones.

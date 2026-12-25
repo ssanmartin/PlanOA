@@ -1,0 +1,9 @@
+[id]
+Identificador único formado por el ID de la actividad y un número consecutivo de pregunta, por ejemplo 3.3-p1.
+No reinicies la numeración dentro de la misma actividad.
+
+[contenido]
+Pregunta o indicación vinculada al contexto de la actividad, incluyendo cualquier información adicional necesaria.
+
+[lineas_respuesta]
+Cantidad de líneas para responder en Word. Usa cero cuando se indique otro soporte.

@@ -1,0 +1,12 @@
+[orientacion]
+Incluye anexos solo como material de contingencia cuando falten internet, textos u otros recursos necesarios para realizar la ruta.
+Usa [] cuando todo el material esencial ya esté en las actividades.
+No dupliques los apoyos ni incluyas soluciones a ejercicios pendientes.
+
+[titulo]
+Título claro del material de contingencia.
+
+[contenido]
+Material autosuficiente que permite realizar la actividad en ausencia del recurso previsto.
+Usa uno o más bloques y señala su relación con la actividad.
+No inventes atribuciones de textos o fuentes.

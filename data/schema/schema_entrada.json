@@ -1,0 +1,82 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "id_ruta": {
+      "type": "string",
+      "minLength": 1
+    },
+    "asignatura": {
+      "type": "string",
+      "minLength": 1
+    },
+    "curso": {
+      "type": "string",
+      "minLength": 1
+    },
+    "oa_texto": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "minLength": 1
+    },
+    "oa_codigo": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "producto": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "contexto": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "recursos_disponibles": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "horas_pedagogicas": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 1,
+      "maximum": 200
+    },
+    "ejercicios_por_oa": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 1
+    },
+    "incluir_figuras": {
+      "type": "boolean",
+      "default": false
+    }
+  },
+  "required": [
+    "id_ruta",
+    "asignatura",
+    "curso"
+  ],
+  "patternProperties": {
+    "^oa_(?:texto|codigo)_(?:[2-9]|[1-9][0-9]+)$": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "additionalProperties": false
+}

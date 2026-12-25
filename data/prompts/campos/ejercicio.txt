@@ -1,0 +1,18 @@
+[id]
+ID de actividad seguido de -e y número consecutivo: 3.1-e1. No reinicies la numeración entre series de una misma actividad.
+
+[oa_principal]
+ID interno del OA principalmente trabajado, como oa_1.
+Usa null solo para aprendizajes previos fuera de la Etapa 3.
+En la Etapa 3 identifica siempre un OA de entrada.
+
+[contenido]
+Enunciado, materiales y datos específicos mediante uno o más bloques.
+Si basta la consigna común, incluye al menos el estímulo o elemento que debe trabajarse; no uses una lista vacía.
+Puede ser una lectura, afirmación, situación, expresión u otro contenido pertinente a la asignatura.
+No reveles la respuesta.
+
+[lineas_respuesta]
+Entero entre 0 y 8: líneas para responder en Word según la extensión esperada.
+Usa 0 si indicas otro soporte de respuesta o ejecución.
+Para desarrollos largos, señala el cuaderno u otro soporte disponible; no prometas un interlineado específico.

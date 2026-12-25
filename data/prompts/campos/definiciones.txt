@@ -1,0 +1,21 @@
+[titulo]
+Genera un título breve y comprensible para el estudiante, derivado del producto definido para esta ruta. 
+Debe expresar su propósito o situación de aplicación y ser coherente con los objetivos de aprendizaje.
+No copies necesariamente toda la descripción del producto.
+
+[producto]
+Si datos_ruta.producto contiene una propuesta, conserva ese valor literalmente en este campo y desarrolla sus requisitos e instrucciones en la Etapa 4.
+Si está vacío o es null, propone un producto concreto y realizable que integre los objetivos de aprendizaje, considerando las características de los estudiantes, los recursos disponibles y la duración de la ruta.
+La propuesta debe indicar qué elaborará el estudiante y para qué.
+Utiliza el producto como referencia para dar coherencia a las cuatro etapas, sin limitar la cobertura íntegra de los objetivos.
+
+[horas_pedagogicas]
+Si datos_ruta.horas_pedagogicas contiene un valor, consérvalo exactamente.
+Si está vacío o es null, propone una duración viable para los objetivos, el producto y las características de los estudiantes.
+Cada hora pedagógica equivale a 45 minutos. La suma de tiempo_minutos de las cuatro etapas debe coincidir con esta duración multiplicada por 45.
+
+[materiales]
+Materiales y recursos accesibles necesarios. 
+Respeta recursos_disponibles; ofrece alternativas. 
+No hacer imprescindible internet. 
+No inventar enlaces.

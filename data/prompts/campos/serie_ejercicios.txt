@@ -1,0 +1,14 @@
+[consigna]
+Consigna común breve dirigida al estudiante. Indica el desempeño que comparten los ejercicios sin repetirlo en cada uno. Si se utiliza apoyo_visual, explica cómo consultarlo. No incluyas las variantes individuales ni sus respuestas en la consigna.
+
+[apoyo_visual]
+Bloques de contenido compartidos por los ejercicios de esta serie, presentados una sola vez después de la consigna y antes de los ejercicios. Usa los tipos admitidos por el schema: figura, gráfico, diagrama, tabla, cuadrícula, ecuación o texto necesario para interpretar el apoyo. No incluyas series ni preguntas dentro de este campo.
+Usa [] cuando no haya un apoyo compartido. Los bloques de figuras se habilitan según datos_ruta.incluir_figuras y se rigen por sus instrucciones; este campo no permite eludir esa opción.
+Cada ejercicio debe identificar con claridad los elementos del apoyo que utiliza. Cuando cambie la configuración o los datos sean incompatibles con el apoyo común, crea otra serie o incorpora un apoyo específico dentro del ejercicio. No repitas la misma figura en cada ejercicio.
+El apoyo compartido no cuenta como ejercicio. No debe contener respuestas ni resultados de los ejercicios pendientes, tampoco en etiquetas, título, pie o descripción.
+
+[ejercicios]
+Lista de ejercicios individuales que comparten la consigna y, cuando corresponde, apoyo_visual. Cada variante que deba contar como ejercicio debe ser un objeto independiente con id, oa_principal, contenido y lineas_respuesta.
+Una consigna seguida de seis expresiones para transformar debe contener seis objetos en ejercicios, no un objeto con seis expresiones. Una figura compartida seguida de cuatro tareas independientes debe contener cuatro objetos.
+Cada ejercicio cuenta una sola vez según su oa_principal. Una solicitud de justificar el mismo resultado puede formar parte de ese ejercicio; no separes artificialmente pasos de una única solución para aumentar el conteo.
+Mantén la numeración consecutiva dentro de la actividad, incluso entre series. Conserva las reglas de cantidad y progresión de la etapa.

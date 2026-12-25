@@ -1,0 +1,17 @@
+[orientacion]
+Rúbrica analítica del producto con cuatro niveles. Debe cubrir aprendizajes centrales, aplicación y comunicación. Genera entre tres y seis criterios pertinentes.
+
+[criterio]
+Criterio observable y diferenciado que evalúe el producto y aprendizajes del OA. No evaluar costo de materiales ni características personales.
+
+[excelencia]
+Descriptor específico del nivel 4: mayor profundidad, justificación y transferencia dentro del OA; no exigir contenidos ajenos.
+
+[inicial]
+Descriptor específico del nivel 2: evidencia parcial, con dificultades identificables.
+
+[logrado]
+Descriptor específico del nivel 3: estándar esperado del OA demostrado de manera correcta.
+
+[por_lograr]
+Descriptor específico del nivel 1: aprendizaje aún no demostrado o errores sustanciales.

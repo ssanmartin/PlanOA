@@ -1,0 +1,39 @@
+[columnas]
+Número de columnas iguales de la cuadrícula.
+Usar solo para cantidades enteras positivas; nunca para representar directamente un área negativa.
+
+[encabezados]
+Entre dos y cinco encabezados breves y claros.
+
+[explicacion_ecuacion]
+Explica brevemente el significado de la expresión cuando sea necesario.
+Usa una cadena vacía si la consigna o el contexto ya bastan; no reveles la solución. Este bloque es opcional y se utiliza solo cuando la notación del contenido lo requiere.
+
+[filas]
+Filas de la tabla.
+Cada fila debe tener exactamente tantas celdas como encabezados.
+Usa texto plano y expresiones lineales legibles; no LaTeX.
+No construyas tablas para organizar párrafos largos.
+
+[filas_cuadricula]
+Número de filas iguales de la cuadrícula.
+
+[latex]
+Expresión LaTeX sin delimitadores $ ni entornos.
+Admite letras, números, operaciones, \frac, potencias, subíndices, \sqrt y paréntesis.
+Usa fórmulas breves.
+No uses matrices, \begin, \end, macros propias ni comandos de formato.
+Escapa correctamente las barras inversas en JSON.
+
+[pie]
+Explica qué representa cada celda y qué se debe observar.
+No atribuyas divisiones variables a esta cuadrícula numérica.
+
+[sombreadas]
+Cantidad de celdas sombreadas desde arriba a la izquierda, por filas.
+Debe estar entre cero y filas por columnas.
+
+[texto]
+Párrafo completo para el estudiante.
+Sin Markdown, HTML ni fórmulas LaTeX dentro del párrafo.
+Usa bloques de ecuacion para fórmulas que necesiten composición tipográfica.

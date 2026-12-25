@@ -1,0 +1,26 @@
+[orientacion]
+Comprender la meta y el producto, reconocer los aprendizajes previos necesarios y resolver brechas iniciales. No enseñar aquí todo el contenido nuevo.
+
+[introduccion]
+Explica al estudiante el producto que deberá desarrollar en la ruta de aprendizaje, su relación con los objetivos de aprendizaje.
+No incluye mensajes técnicos sobre IA o schema.
+Explica al estudiante la meta de esta primera etapa y su relación con el producto.
+No presupongas una etapa anterior ni escribas orientaciones al docente.
+
+[actividades]
+Presenta situaciones que permitan demostrar los aprendizajes previos inferidos de los OA y adquirir los que falten con apoyos breves. Ayuda al estudiante a comprender el producto, organizar su trabajo e identificar dudas. Pide anticipaciones o hipótesis solo cuando sean pertinentes.
+
+[cierre]
+Redacta una pausa breve y clara dirigida al estudiante para que solicite la revisión de su docente antes de avanzar a la siguiente etapa.
+Indica qué trabajos concretos de esta etapa debe mostrar y qué procedimiento, decisión o aprendizaje debe explicar. 
+Selecciona evidencias relevantes; evita repetir todas las instrucciones de las actividades.
+Pide al estudiante comunicar sus dudas o dificultades.
+Indica que debe realizar las correcciones o practicar lo que acuerde con su docente y volver a mostrar su trabajo cuando sea necesario.
+Explicita que debe continuar a la siguiente etapa después de recibir la indicación de su docente.
+Usa un tono cercano y orientado al aprendizaje.
+Presenta normalmente este cierre mediante uno o dos bloques de texto.
+
+[tiempo_minutos]
+Estima la duración total de esta etapa en minutos, incluyendo lectura, desarrollo de actividades, uso de apoyos, revisión y retroalimentación con el docente en el cierre.
+La suma de los tiempos de las cuatro etapas debe coincidir con definiciones.horas_pedagogicas multiplicado por 45.
+Este valor se utiliza para planificación y validación interna.

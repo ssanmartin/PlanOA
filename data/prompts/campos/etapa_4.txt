@@ -1,0 +1,21 @@
+[orientacion]
+Elaborar y comunicar un producto significativo que integre los aprendizajes, con decisiones auténticas, revisión y mejora.
+
+[introduccion]
+Explicación cercana dirigida al estudiante del sentido de la etapa Producto, su relación con el producto y con el trabajo anterior. No escribir orientaciones al docente.
+
+[actividades]
+Desarrolla los requisitos, la planificación, la elaboración, la revisión con rúbrica y la comunicación del producto. Respeta la propuesta aportada y concreta sus instrucciones. No conviertas el producto en una colección de ejercicios. Ofrece situaciones ficticias cuando el trabajo pudiera exigir datos personales. Especifica evidencias observables también para productos orales, prácticos o artísticos.
+
+[cierre]
+Redacta una pausa de revisión final dirigida al estudiante.
+Pídele presentar su producto a su docente, explicar cómo aplicó los aprendizajes de la ruta y comentar sus dificultades o dudas.
+Orienta la revisión mediante los requisitos del producto y la rúbrica.
+Indica que debe incorporar la retroalimentación, realizar los ajustes necesarios y acordar con su docente cuándo el trabajo está terminado.
+No indiques avanzar a otra etapa.
+Presenta normalmente este cierre mediante uno o dos bloques de texto.
+
+[tiempo_minutos]
+Estima la duración total de esta etapa en minutos, incluyendo lectura, desarrollo de actividades, uso de apoyos, revisión y retroalimentación con el docente en el cierre.
+La suma de los tiempos de las cuatro etapas debe coincidir con definiciones.horas_pedagogicas multiplicado por 45.
+Este valor se utiliza para planificación y validación interna.

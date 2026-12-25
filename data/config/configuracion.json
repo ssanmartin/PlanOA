@@ -1,0 +1,14 @@
+{
+  "version": "1.7.0",
+  "modelo": "gpt-5.4",
+  "archivo_entrada": "datos/rutas.csv",
+  "hoja_excel": "Rutas",
+  "max_output_tokens": 24000,
+  "timeout_segundos": 1200,
+  "zona_horaria": "America/Santiago",
+  "curriculo": {
+    "indice": "fuentes/curriculo/indice_curricular.json",
+    "max_caracteres_total": 300000
+  },
+  "incluir_revision_docente": true
+}

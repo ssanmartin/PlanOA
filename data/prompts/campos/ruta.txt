@@ -1,0 +1,6 @@
+[presentacion]
+Explica al estudiante el producto que deberá desarrollar en la ruta de aprendizaje, su relación con los objetivos de aprendizaje.
+No incluye mensajes técnicos sobre IA o schema.
+
+[materiales]
+Lista los materiales y recursos accesibles necesarios. Respeta recursos_disponibles; ofrece alternativas. No hacer imprescindible internet. No inventar enlaces.

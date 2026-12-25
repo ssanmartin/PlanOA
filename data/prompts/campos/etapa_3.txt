@@ -1,0 +1,38 @@
+[orientacion]
+Consolidar todos los OA mediante práctica progresiva, variación, transferencia, explicación de decisiones y revisión de errores. Selecciona procedimientos y formas de evidencia adecuados a la asignatura.
+
+[introduccion]
+Explicación cercana dirigida al estudiante del sentido de la etapa Ejercitación, su relación con el producto y con el trabajo anterior. No escribir orientaciones al docente.
+
+[actividades]
+La cantidad de ejercicios se determina mediante datos_ruta.ejercicios_por_oa.
+Si contiene un entero positivo N, genera N ejercicios por cada objetivo de aprendizaje de entrada, sumando todas las actividades y series de esta etapa.
+Distribúyelos con progresión de dificultad y cubriendo todos los componentes de los objetivos.
+N no corresponde a la cantidad por actividad ni por serie.
+Por ejemplo, con dos OA y N=8, genera 16 ejercicios en total: ocho asociados principalmente a cada OA.
+
+Si el valor es null o no fue aportado, determina una cantidad pertinente según los objetivos, la duración de la ruta y las características de los estudiantes.
+
+Cuenta únicamente los ejercicios incluidos en bloques serie_ejercicios de la Etapa 3. Cada ejercicio cuenta una sola vez, según su oa_principal. No cuentes ejemplos resueltos, bloques de texto ni apartados de bloques preguntas.
+
+Mantén la numeración consecutiva de ejercicios dentro de cada actividad, aunque tenga varias series.
+
+Antes de entregar la respuesta, revisa el conteo por OA y ajústalo a la cantidad solicitada cuando exista.
+Evita ejercicios duplicados para completar la cantidad. Conserva los identificadores y la duración total acordada.
+Un ejercicio puede consistir en interpretar, argumentar, comparar, producir, aplicar un procedimiento u otro desempeño pertinente al OA; no tiene que ser una operación numérica.
+Incluye práctica variada y reduce progresivamente las pistas, los pasos sugeridos y los ejemplos resueltos, manteniendo los datos y las representaciones necesarios para comprender cada tarea.
+
+[cierre]
+Redacta una pausa breve y clara dirigida al estudiante para que solicite la revisión de su docente antes de avanzar a la siguiente etapa.
+Indica qué trabajos concretos de esta etapa debe mostrar y qué procedimiento, decisión o aprendizaje debe explicar.
+Selecciona evidencias relevantes; evita repetir todas las instrucciones de las actividades.
+Pide al estudiante comunicar sus dudas o dificultades.
+Indica que debe realizar las correcciones o practicar lo que acuerde con su docente y volver a mostrar su trabajo cuando sea necesario.
+Explicita que debe continuar a la siguiente etapa después de recibir la indicación de su docente.
+Usa un tono cercano y orientado al aprendizaje.
+Presenta normalmente este cierre mediante uno o dos bloques de texto.
+
+[tiempo_minutos]
+Estima la duración total de esta etapa en minutos, incluyendo lectura, desarrollo de actividades, uso de apoyos, revisión y retroalimentación con el docente en el cierre.
+La suma de los tiempos de las cuatro etapas debe coincidir con definiciones.horas_pedagogicas multiplicado por 45.
+Este valor se utiliza para planificación y validación interna.

@@ -1,0 +1,240 @@
+{
+  "grafico_cartesiano": {
+    "type": "object",
+    "properties": {
+      "tipo": {
+        "type": "string",
+        "enum": [
+          "grafico_cartesiano"
+        ]
+      },
+      "titulo": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 90
+      },
+      "eje_x": {
+        "type": "object",
+        "properties": {
+          "etiqueta": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 45
+          },
+          "minimo": {
+            "type": "number",
+            "minimum": -10000,
+            "maximum": 10000
+          },
+          "maximo": {
+            "type": "number",
+            "minimum": -10000,
+            "maximum": 10000
+          },
+          "paso": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "maximum": 10000
+          }
+        },
+        "required": [
+          "etiqueta",
+          "minimo",
+          "maximo",
+          "paso"
+        ],
+        "additionalProperties": false
+      },
+      "eje_y": {
+        "type": "object",
+        "properties": {
+          "etiqueta": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 45
+          },
+          "minimo": {
+            "type": "number",
+            "minimum": -10000,
+            "maximum": 10000
+          },
+          "maximo": {
+            "type": "number",
+            "minimum": -10000,
+            "maximum": 10000
+          },
+          "paso": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "maximum": 10000
+          }
+        },
+        "required": [
+          "etiqueta",
+          "minimo",
+          "maximo",
+          "paso"
+        ],
+        "additionalProperties": false
+      },
+      "rectas": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 20
+            },
+            "a": {
+              "type": "number",
+              "minimum": -10000,
+              "maximum": 10000
+            },
+            "b": {
+              "type": "number",
+              "minimum": -10000,
+              "maximum": 10000
+            },
+            "c": {
+              "type": "number",
+              "minimum": -10000,
+              "maximum": 10000
+            }
+          },
+          "required": [
+            "id",
+            "a",
+            "b",
+            "c"
+          ],
+          "additionalProperties": false
+        },
+        "minItems": 0,
+        "maxItems": 4
+      },
+      "puntos": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "x": {
+              "type": "number",
+              "minimum": -10000,
+              "maximum": 10000
+            },
+            "y": {
+              "type": "number",
+              "minimum": -10000,
+              "maximum": 10000
+            },
+            "etiqueta": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 35
+            },
+            "rectas": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 20
+              },
+              "minItems": 0,
+              "maxItems": 4
+            }
+          },
+          "required": [
+            "x",
+            "y",
+            "etiqueta",
+            "rectas"
+          ],
+          "additionalProperties": false
+        },
+        "minItems": 0,
+        "maxItems": 8
+      },
+      "pie": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 500
+      },
+      "descripcion": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 900
+      },
+      "mostrar_ecuaciones": {
+        "type": "boolean"
+      }
+    },
+    "required": [
+      "tipo",
+      "titulo",
+      "eje_x",
+      "eje_y",
+      "rectas",
+      "puntos",
+      "pie",
+      "descripcion",
+      "mostrar_ecuaciones"
+    ],
+    "additionalProperties": false,
+    "x-prompt": "figuras.txt#grafico_cartesiano"
+  },
+  "diagrama": {
+    "type": "object",
+    "properties": {
+      "tipo": {
+        "type": "string",
+        "enum": [
+          "diagrama"
+        ]
+      },
+      "titulo": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 90
+      },
+      "disposicion": {
+        "type": "string",
+        "enum": [
+          "secuencia",
+          "ciclo"
+        ]
+      },
+      "pasos": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 70
+        },
+        "minItems": 2,
+        "maxItems": 6
+      },
+      "pie": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 500
+      },
+      "descripcion": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 900
+      }
+    },
+    "required": [
+      "tipo",
+      "titulo",
+      "disposicion",
+      "pasos",
+      "pie",
+      "descripcion"
+    ],
+    "additionalProperties": false,
+    "x-prompt": "figuras.txt#diagrama"
+  }
+}

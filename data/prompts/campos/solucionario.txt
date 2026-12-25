@@ -1,0 +1,14 @@
+[orientacion]
+Solo se genera cuando revision_docente está presente en el schema. Incluye exactamente una solución por ejercicio y pregunta, identificada por actividad_id e item_id. Para cada actividad sin ítems, incluye una orientación general con item_id null. Puedes añadir una orientación general por actividad con ítems; no sustituye sus soluciones. No dupliques pares de IDs.
+
+[actividad_id]
+ID exacto de la actividad a la que pertenece la respuesta.
+
+[item_id]
+ID exacto del ejercicio o pregunta resuelto. Usa null para una orientación general de la actividad.
+
+[desarrollo]
+Respuesta fundamentada o ejemplo de desempeño aceptable, con pasos y evidencias pertinentes a la asignatura. En producciones abiertas describe rasgos esperados y admite alternativas justificadas. Comprueba datos, razonamientos y cálculos cuando corresponda. Usa [] solo si la orientación basta para una actividad general sin respuesta desarrollable.
+
+[orientacion_respuesta]
+Criterios de logro, dificultades previsibles y apoyos concretos para el docente. Distingue la retroalimentación de la respuesta. No exijas una única respuesta en producciones abiertas.

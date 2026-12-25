@@ -1,0 +1,26 @@
+[cobertura_orientacion]
+Matriz de cobertura de TODAS las exigencias de CADA objetivo en datos_ruta.objetivos_aprendizaje.
+Incluye al menos una entrada por objetivo y tantas como componentes tenga.
+Cada entrada identifica un solo oa_id; si una actividad trabaja varios OA, repite la referencia a esa actividad en entradas separadas.
+Es una propuesta para revisión docente, no una certificación automática.
+
+[cobertura_oa_id]
+Identificador interno exacto del objetivo al que pertenece este componente, tomado de datos_ruta.objetivos_aprendizaje, por ejemplo oa_1 u oa_2.
+No es un código ministerial.
+No inventes, combines ni omitas objetivos.
+
+[cobertura_componente]
+Componente o exigencia del OA aportado, sin inventar códigos oficiales. 
+Descompón para revisar cobertura, sin reducir el alcance.
+
+[cobertura_actividades]
+IDs exactos de las actividades que trabajan y evidencian este componente del OA.
+
+[cobertura_evidencia]
+Explica qué desempeño o producción permite observar este componente del OA en las actividades indicadas. 
+Precisa los ejercicios o preguntas pertinentes cuando corresponda.
+
+[alertas]
+Declara contradicciones entre entradas, dudas curriculares, recursos por verificar o limitaciones relevantes.
+No inventes problemas ni afirmes validación externa.
+Usa [] si no detectas alertas.

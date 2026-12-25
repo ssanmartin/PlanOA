@@ -1,0 +1,1301 @@
+{
+  "type": "object",
+  "properties": {
+    "definiciones": {
+      "type": "object",
+      "properties": {
+        "titulo": {
+          "type": "string",
+          "x-prompt": "definiciones.txt#titulo"
+        },
+        "producto": {
+          "type": "string",
+          "x-prompt": "definiciones.txt#producto"
+        },
+        "horas_pedagogicas": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 200,
+          "x-prompt": "definiciones.txt#horas_pedagogicas"
+        }
+      },
+      "required": [
+        "titulo",
+        "producto",
+        "horas_pedagogicas"
+      ],
+      "additionalProperties": false
+    },
+    "materiales": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "minItems": 1,
+      "x-prompt": "definiciones.txt#materiales"
+    },
+    "etapa_1": {
+      "$ref": "#/$defs/etapa_1"
+    },
+    "etapa_2": {
+      "$ref": "#/$defs/etapa_2"
+    },
+    "etapa_3": {
+      "$ref": "#/$defs/etapa_3"
+    },
+    "etapa_4": {
+      "$ref": "#/$defs/etapa_4"
+    },
+    "rubrica": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/criterio_rubrica"
+      },
+      "minItems": 3,
+      "x-prompt": "rubrica.txt#orientacion",
+      "maxItems": 6
+    },
+    "anexos": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/anexo"
+      },
+      "minItems": 0,
+      "x-prompt": "anexos.txt#orientacion"
+    },
+    "revision_docente": {
+      "type": "object",
+      "properties": {
+        "cobertura_oa": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/cobertura"
+          },
+          "minItems": 1,
+          "x-prompt": "revision_docente.txt#cobertura_orientacion"
+        },
+        "solucionario": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/solucion"
+          },
+          "minItems": 1,
+          "x-prompt": "solucionario.txt#orientacion"
+        },
+        "alertas": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 0,
+          "x-prompt": "revision_docente.txt#alertas"
+        }
+      },
+      "required": [
+        "cobertura_oa",
+        "solucionario",
+        "alertas"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "definiciones",
+    "materiales",
+    "etapa_1",
+    "etapa_2",
+    "etapa_3",
+    "etapa_4",
+    "rubrica",
+    "anexos",
+    "revision_docente"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "texto": {
+      "type": "object",
+      "properties": {
+        "tipo": {
+          "type": "string",
+          "enum": [
+            "texto"
+          ]
+        },
+        "texto": {
+          "type": "string",
+          "x-prompt": "bloques.txt#texto"
+        }
+      },
+      "required": [
+        "tipo",
+        "texto"
+      ],
+      "additionalProperties": false
+    },
+    "ecuacion": {
+      "type": "object",
+      "properties": {
+        "tipo": {
+          "type": "string",
+          "enum": [
+            "ecuacion"
+          ]
+        },
+        "latex": {
+          "type": "string",
+          "x-prompt": "bloques.txt#latex"
+        },
+        "explicacion": {
+          "type": "string",
+          "x-prompt": "bloques.txt#explicacion_ecuacion"
+        }
+      },
+      "required": [
+        "tipo",
+        "latex",
+        "explicacion"
+      ],
+      "additionalProperties": false
+    },
+    "tabla": {
+      "type": "object",
+      "properties": {
+        "tipo": {
+          "type": "string",
+          "enum": [
+            "tabla"
+          ]
+        },
+        "encabezados": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 2,
+          "x-prompt": "bloques.txt#encabezados",
+          "maxItems": 5
+        },
+        "filas": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "minItems": 1,
+          "x-prompt": "bloques.txt#filas"
+        }
+      },
+      "required": [
+        "tipo",
+        "encabezados",
+        "filas"
+      ],
+      "additionalProperties": false
+    },
+    "cuadricula": {
+      "type": "object",
+      "properties": {
+        "tipo": {
+          "type": "string",
+          "enum": [
+            "cuadricula"
+          ]
+        },
+        "columnas": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 20,
+          "x-prompt": "bloques.txt#columnas"
+        },
+        "filas": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 20,
+          "x-prompt": "bloques.txt#filas_cuadricula"
+        },
+        "celdas_sombreadas": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 400,
+          "x-prompt": "bloques.txt#sombreadas"
+        },
+        "pie": {
+          "type": "string",
+          "x-prompt": "bloques.txt#pie"
+        }
+      },
+      "required": [
+        "tipo",
+        "columnas",
+        "filas",
+        "celdas_sombreadas",
+        "pie"
+      ],
+      "additionalProperties": false
+    },
+    "bloque": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/texto"
+        },
+        {
+          "$ref": "#/$defs/ecuacion"
+        },
+        {
+          "$ref": "#/$defs/tabla"
+        },
+        {
+          "$ref": "#/$defs/cuadricula"
+        },
+        {
+          "$ref": "#/$defs/grafico_cartesiano"
+        },
+        {
+          "$ref": "#/$defs/diagrama"
+        },
+        {
+          "$ref": "#/$defs/figura_geometrica"
+        },
+        {
+          "$ref": "#/$defs/balanza"
+        }
+      ]
+    },
+    "actividad": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "x-prompt": "actividad.txt#id"
+        },
+        "titulo": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "x-prompt": "actividad.txt#titulo"
+        },
+        "contenido": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/bloque_actividad"
+          },
+          "minItems": 1,
+          "x-prompt": "actividad.txt#contenido"
+        }
+      },
+      "required": [
+        "id",
+        "titulo",
+        "contenido"
+      ],
+      "additionalProperties": false
+    },
+    "etapa_1": {
+      "type": "object",
+      "properties": {
+        "introduccion": {
+          "type": "string",
+          "x-prompt": "etapa_1.txt#introduccion"
+        },
+        "actividades": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/actividad"
+          },
+          "minItems": 1,
+          "x-prompt": "etapa_1.txt#actividades"
+        },
+        "cierre": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/bloque"
+          },
+          "minItems": 1,
+          "x-prompt": "etapa_1.txt#cierre"
+        },
+        "tiempo_minutos": {
+          "type": "integer",
+          "minimum": 1,
+          "x-prompt": "etapa_1.txt#tiempo_minutos"
+        }
+      },
+      "required": [
+        "introduccion",
+        "actividades",
+        "cierre",
+        "tiempo_minutos"
+      ],
+      "additionalProperties": false,
+      "x-prompt": "etapa_1.txt#orientacion"
+    },
+    "etapa_2": {
+      "type": "object",
+      "properties": {
+        "introduccion": {
+          "type": "string",
+          "x-prompt": "etapa_2.txt#introduccion"
+        },
+        "actividades": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/actividad"
+          },
+          "minItems": 1,
+          "x-prompt": "etapa_2.txt#actividades"
+        },
+        "cierre": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/bloque"
+          },
+          "minItems": 1,
+          "x-prompt": "etapa_2.txt#cierre"
+        },
+        "tiempo_minutos": {
+          "type": "integer",
+          "minimum": 1,
+          "x-prompt": "etapa_2.txt#tiempo_minutos"
+        }
+      },
+      "required": [
+        "introduccion",
+        "actividades",
+        "cierre",
+        "tiempo_minutos"
+      ],
+      "additionalProperties": false,
+      "x-prompt": "etapa_2.txt#orientacion"
+    },
+    "etapa_3": {
+      "type": "object",
+      "properties": {
+        "introduccion": {
+          "type": "string",
+          "x-prompt": "etapa_3.txt#introduccion"
+        },
+        "actividades": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/actividad"
+          },
+          "minItems": 1,
+          "x-prompt": "etapa_3.txt#actividades"
+        },
+        "cierre": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/bloque"
+          },
+          "minItems": 1,
+          "x-prompt": "etapa_3.txt#cierre"
+        },
+        "tiempo_minutos": {
+          "type": "integer",
+          "minimum": 1,
+          "x-prompt": "etapa_3.txt#tiempo_minutos"
+        }
+      },
+      "required": [
+        "introduccion",
+        "actividades",
+        "cierre",
+        "tiempo_minutos"
+      ],
+      "additionalProperties": false,
+      "x-prompt": "etapa_3.txt#orientacion"
+    },
+    "etapa_4": {
+      "type": "object",
+      "properties": {
+        "introduccion": {
+          "type": "string",
+          "x-prompt": "etapa_4.txt#introduccion"
+        },
+        "actividades": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/actividad"
+          },
+          "minItems": 1,
+          "x-prompt": "etapa_4.txt#actividades"
+        },
+        "cierre": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/bloque"
+          },
+          "minItems": 1,
+          "x-prompt": "etapa_4.txt#cierre"
+        },
+        "tiempo_minutos": {
+          "type": "integer",
+          "minimum": 1,
+          "x-prompt": "etapa_4.txt#tiempo_minutos"
+        }
+      },
+      "required": [
+        "introduccion",
+        "actividades",
+        "cierre",
+        "tiempo_minutos"
+      ],
+      "additionalProperties": false,
+      "x-prompt": "etapa_4.txt#orientacion"
+    },
+    "criterio_rubrica": {
+      "type": "object",
+      "properties": {
+        "criterio": {
+          "type": "string",
+          "x-prompt": "rubrica.txt#criterio"
+        },
+        "por_lograr": {
+          "type": "string",
+          "x-prompt": "rubrica.txt#por_lograr"
+        },
+        "inicial": {
+          "type": "string",
+          "x-prompt": "rubrica.txt#inicial"
+        },
+        "logrado": {
+          "type": "string",
+          "x-prompt": "rubrica.txt#logrado"
+        },
+        "excelencia": {
+          "type": "string",
+          "x-prompt": "rubrica.txt#excelencia"
+        }
+      },
+      "required": [
+        "criterio",
+        "por_lograr",
+        "inicial",
+        "logrado",
+        "excelencia"
+      ],
+      "additionalProperties": false
+    },
+    "solucion": {
+      "type": "object",
+      "properties": {
+        "actividad_id": {
+          "type": "string",
+          "x-prompt": "solucionario.txt#actividad_id"
+        },
+        "item_id": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "x-prompt": "solucionario.txt#item_id"
+        },
+        "orientacion": {
+          "type": "string",
+          "x-prompt": "solucionario.txt#orientacion_respuesta"
+        },
+        "desarrollo": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/bloque"
+          },
+          "minItems": 0,
+          "x-prompt": "solucionario.txt#desarrollo"
+        }
+      },
+      "required": [
+        "actividad_id",
+        "item_id",
+        "orientacion",
+        "desarrollo"
+      ],
+      "additionalProperties": false
+    },
+    "cobertura": {
+      "type": "object",
+      "properties": {
+        "oa_id": {
+          "type": "string",
+          "x-prompt": "revision_docente.txt#cobertura_oa_id"
+        },
+        "componente_oa": {
+          "type": "string",
+          "x-prompt": "revision_docente.txt#cobertura_componente"
+        },
+        "actividades": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "x-prompt": "revision_docente.txt#cobertura_actividades"
+        },
+        "evidencia": {
+          "type": "string",
+          "x-prompt": "revision_docente.txt#cobertura_evidencia"
+        }
+      },
+      "required": [
+        "oa_id",
+        "componente_oa",
+        "actividades",
+        "evidencia"
+      ],
+      "additionalProperties": false
+    },
+    "anexo": {
+      "type": "object",
+      "properties": {
+        "titulo": {
+          "type": "string",
+          "x-prompt": "anexos.txt#titulo"
+        },
+        "contenido": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/bloque"
+          },
+          "minItems": 1,
+          "x-prompt": "anexos.txt#contenido"
+        }
+      },
+      "required": [
+        "titulo",
+        "contenido"
+      ],
+      "additionalProperties": false
+    },
+    "bloque_actividad": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/texto"
+        },
+        {
+          "$ref": "#/$defs/ecuacion"
+        },
+        {
+          "$ref": "#/$defs/tabla"
+        },
+        {
+          "$ref": "#/$defs/cuadricula"
+        },
+        {
+          "$ref": "#/$defs/serie_ejercicios"
+        },
+        {
+          "$ref": "#/$defs/preguntas"
+        },
+        {
+          "$ref": "#/$defs/grafico_cartesiano"
+        },
+        {
+          "$ref": "#/$defs/diagrama"
+        },
+        {
+          "$ref": "#/$defs/figura_geometrica"
+        },
+        {
+          "$ref": "#/$defs/balanza"
+        }
+      ]
+    },
+    "ejercicio": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "x-prompt": "ejercicio.txt#id"
+        },
+        "oa_principal": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "x-prompt": "ejercicio.txt#oa_principal"
+        },
+        "contenido": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/bloque"
+          },
+          "minItems": 1,
+          "x-prompt": "ejercicio.txt#contenido"
+        },
+        "lineas_respuesta": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 8,
+          "x-prompt": "ejercicio.txt#lineas_respuesta"
+        }
+      },
+      "required": [
+        "id",
+        "oa_principal",
+        "contenido",
+        "lineas_respuesta"
+      ],
+      "additionalProperties": false
+    },
+    "serie_ejercicios": {
+      "type": "object",
+      "properties": {
+        "tipo": {
+          "type": "string",
+          "enum": [
+            "serie_ejercicios"
+          ]
+        },
+        "consigna": {
+          "type": "string",
+          "x-prompt": "serie_ejercicios.txt#consigna"
+        },
+        "ejercicios": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ejercicio"
+          },
+          "minItems": 1,
+          "x-prompt": "serie_ejercicios.txt#ejercicios"
+        },
+        "apoyo_visual": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/bloque"
+          },
+          "x-prompt": "serie_ejercicios.txt#apoyo_visual"
+        }
+      },
+      "required": [
+        "tipo",
+        "consigna",
+        "ejercicios",
+        "apoyo_visual"
+      ],
+      "additionalProperties": false
+    },
+    "pregunta": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "x-prompt": "pregunta.txt#id"
+        },
+        "contenido": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/bloque"
+          },
+          "minItems": 1,
+          "x-prompt": "pregunta.txt#contenido"
+        },
+        "lineas_respuesta": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 8,
+          "x-prompt": "pregunta.txt#lineas_respuesta"
+        }
+      },
+      "required": [
+        "id",
+        "contenido",
+        "lineas_respuesta"
+      ],
+      "additionalProperties": false
+    },
+    "preguntas": {
+      "type": "object",
+      "properties": {
+        "tipo": {
+          "type": "string",
+          "enum": [
+            "preguntas"
+          ]
+        },
+        "introduccion": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "x-prompt": "preguntas.txt#introduccion"
+        },
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/pregunta"
+          },
+          "minItems": 1,
+          "x-prompt": "preguntas.txt#items"
+        }
+      },
+      "required": [
+        "tipo",
+        "introduccion",
+        "items"
+      ],
+      "additionalProperties": false
+    },
+    "grafico_cartesiano": {
+      "type": "object",
+      "properties": {
+        "tipo": {
+          "type": "string",
+          "enum": [
+            "grafico_cartesiano"
+          ]
+        },
+        "titulo": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 90
+        },
+        "eje_x": {
+          "type": "object",
+          "properties": {
+            "etiqueta": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 45
+            },
+            "minimo": {
+              "type": "number",
+              "minimum": -10000,
+              "maximum": 10000
+            },
+            "maximo": {
+              "type": "number",
+              "minimum": -10000,
+              "maximum": 10000
+            },
+            "paso": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "maximum": 10000
+            }
+          },
+          "required": [
+            "etiqueta",
+            "minimo",
+            "maximo",
+            "paso"
+          ],
+          "additionalProperties": false
+        },
+        "eje_y": {
+          "type": "object",
+          "properties": {
+            "etiqueta": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 45
+            },
+            "minimo": {
+              "type": "number",
+              "minimum": -10000,
+              "maximum": 10000
+            },
+            "maximo": {
+              "type": "number",
+              "minimum": -10000,
+              "maximum": 10000
+            },
+            "paso": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "maximum": 10000
+            }
+          },
+          "required": [
+            "etiqueta",
+            "minimo",
+            "maximo",
+            "paso"
+          ],
+          "additionalProperties": false
+        },
+        "rectas": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 20
+              },
+              "a": {
+                "type": "number",
+                "minimum": -10000,
+                "maximum": 10000
+              },
+              "b": {
+                "type": "number",
+                "minimum": -10000,
+                "maximum": 10000
+              },
+              "c": {
+                "type": "number",
+                "minimum": -10000,
+                "maximum": 10000
+              }
+            },
+            "required": [
+              "id",
+              "a",
+              "b",
+              "c"
+            ],
+            "additionalProperties": false
+          },
+          "minItems": 0,
+          "maxItems": 4
+        },
+        "puntos": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "x": {
+                "type": "number",
+                "minimum": -10000,
+                "maximum": 10000
+              },
+              "y": {
+                "type": "number",
+                "minimum": -10000,
+                "maximum": 10000
+              },
+              "etiqueta": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 35
+              },
+              "rectas": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 20
+                },
+                "minItems": 0,
+                "maxItems": 4
+              }
+            },
+            "required": [
+              "x",
+              "y",
+              "etiqueta",
+              "rectas"
+            ],
+            "additionalProperties": false
+          },
+          "minItems": 0,
+          "maxItems": 8
+        },
+        "pie": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500
+        },
+        "descripcion": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 900
+        },
+        "mostrar_ecuaciones": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "tipo",
+        "titulo",
+        "eje_x",
+        "eje_y",
+        "rectas",
+        "puntos",
+        "pie",
+        "descripcion",
+        "mostrar_ecuaciones"
+      ],
+      "additionalProperties": false,
+      "x-prompt": "figuras.txt#grafico_cartesiano"
+    },
+    "diagrama": {
+      "type": "object",
+      "properties": {
+        "tipo": {
+          "type": "string",
+          "enum": [
+            "diagrama"
+          ]
+        },
+        "titulo": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 90
+        },
+        "disposicion": {
+          "type": "string",
+          "enum": [
+            "secuencia",
+            "ciclo"
+          ]
+        },
+        "pasos": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 70
+          },
+          "minItems": 2,
+          "maxItems": 6
+        },
+        "pie": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500
+        },
+        "descripcion": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 900
+        }
+      },
+      "required": [
+        "tipo",
+        "titulo",
+        "disposicion",
+        "pasos",
+        "pie",
+        "descripcion"
+      ],
+      "additionalProperties": false,
+      "x-prompt": "figuras.txt#diagrama"
+    },
+    "figura_geometrica": {
+      "type": "object",
+      "properties": {
+        "tipo": {
+          "type": "string",
+          "enum": [
+            "figura_geometrica"
+          ]
+        },
+        "titulo": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 90
+        },
+        "unidad": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 20
+        },
+        "puntos": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 20
+              },
+              "x": {
+                "type": "number",
+                "minimum": -1000,
+                "maximum": 1000
+              },
+              "y": {
+                "type": "number",
+                "minimum": -1000,
+                "maximum": 1000
+              },
+              "etiqueta": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "minLength": 1,
+                "maxLength": 20
+              }
+            },
+            "required": [
+              "id",
+              "x",
+              "y",
+              "etiqueta"
+            ],
+            "additionalProperties": false
+          },
+          "minItems": 1,
+          "maxItems": 30
+        },
+        "poligonos": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "vertices": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 20
+                },
+                "minItems": 3,
+                "maxItems": 20
+              },
+              "relleno": {
+                "type": "string",
+                "enum": [
+                  "ninguno",
+                  "gris",
+                  "blanco"
+                ]
+              }
+            },
+            "required": [
+              "vertices",
+              "relleno"
+            ],
+            "additionalProperties": false
+          },
+          "minItems": 0,
+          "maxItems": 8
+        },
+        "circulos": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "centro": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 20
+              },
+              "radio": {
+                "type": "number",
+                "exclusiveMinimum": 0,
+                "maximum": 1000
+              },
+              "relleno": {
+                "type": "string",
+                "enum": [
+                  "ninguno",
+                  "gris",
+                  "blanco"
+                ]
+              }
+            },
+            "required": [
+              "centro",
+              "radio",
+              "relleno"
+            ],
+            "additionalProperties": false
+          },
+          "minItems": 0,
+          "maxItems": 8
+        },
+        "segmentos": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "inicio": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 20
+              },
+              "fin": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 20
+              },
+              "estilo": {
+                "type": "string",
+                "enum": [
+                  "continuo",
+                  "discontinuo"
+                ]
+              },
+              "etiqueta": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "minLength": 1,
+                "maxLength": 20
+              },
+              "mostrar_longitud": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "inicio",
+              "fin",
+              "estilo",
+              "etiqueta",
+              "mostrar_longitud"
+            ],
+            "additionalProperties": false
+          },
+          "minItems": 0,
+          "maxItems": 30
+        },
+        "angulos": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "inicio": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 20
+              },
+              "vertice": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 20
+              },
+              "fin": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 20
+              },
+              "sentido": {
+                "type": "string",
+                "enum": [
+                  "horario",
+                  "antihorario"
+                ]
+              },
+              "etiqueta": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "minLength": 1,
+                "maxLength": 20
+              },
+              "mostrar_medida": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "inicio",
+              "vertice",
+              "fin",
+              "sentido",
+              "etiqueta",
+              "mostrar_medida"
+            ],
+            "additionalProperties": false
+          },
+          "minItems": 0,
+          "maxItems": 12
+        },
+        "pie": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500
+        },
+        "descripcion": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 900
+        }
+      },
+      "required": [
+        "tipo",
+        "titulo",
+        "unidad",
+        "puntos",
+        "poligonos",
+        "circulos",
+        "segmentos",
+        "angulos",
+        "pie",
+        "descripcion"
+      ],
+      "additionalProperties": false,
+      "x-prompt": "figuras.txt#figura_geometrica"
+    },
+    "balanza": {
+      "type": "object",
+      "properties": {
+        "tipo": {
+          "type": "string",
+          "enum": [
+            "balanza"
+          ]
+        },
+        "titulo": {
+          "type": "string",
+          "maxLength": 90
+        },
+        "izquierda": {
+          "type": "object",
+          "properties": {
+            "cajas": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 24
+            },
+            "fichas": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 24
+            }
+          },
+          "required": [
+            "cajas",
+            "fichas"
+          ],
+          "additionalProperties": false
+        },
+        "derecha": {
+          "type": "object",
+          "properties": {
+            "cajas": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 24
+            },
+            "fichas": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 24
+            }
+          },
+          "required": [
+            "cajas",
+            "fichas"
+          ],
+          "additionalProperties": false
+        },
+        "pie": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "descripcion": {
+          "type": "string",
+          "maxLength": 900
+        }
+      },
+      "required": [
+        "tipo",
+        "titulo",
+        "izquierda",
+        "derecha",
+        "pie",
+        "descripcion"
+      ],
+      "additionalProperties": false,
+      "x-prompt": "figuras.txt#balanza"
+    }
+  }
+}
